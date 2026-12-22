@@ -117,23 +117,40 @@
   .status.in { background: #dbeafe; color: #1e40af; }
   .status.out { background: #ffedd5; color: #9a3412; }
   .status.todo { background: #f1f5f9; color: #475569; }
-  .editable {
-    min-height: 1.2em;
-    outline: none;
-    padding: 2px 4px;
-    border-radius: 4px;
+  .status.editing { background: #fef3c7; color: #92400e; }
+  .modal-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
   }
-  .editable:focus {
-    background: #eff6ff;
-    box-shadow: 0 0 0 1px var(--accent);
-  }
-  select.scene-select {
+  .modal {
     background: white;
-    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    width: 90%;
+    max-width: 500px;
+    max-height: 80vh;
+    overflow-y: auto;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+  }
+  .modal h3 { margin-top: 0; }
+  .modal input, .modal select {
+    width: 100%;
+    padding: 8px;
+    margin-bottom: 8px;
+    border: 1px solid #e2e8f0;
     border-radius: 6px;
-    padding: 4px 8px;
-    font-size: 0.85rem;
-    max-width: 200px;
+  }
+  .modal button {
+    padding: 8px 14px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-right: 8px;
   }
   footer {
     text-align: center;
@@ -171,9 +188,11 @@
   <div id="scenes" class="section"></div>
 </main>
 
+<div id="modal-container"></div>
+
 <footer>
   보도지침 37기 소품 관리 · 팀원 누구나 보고 수정할 수 있습니다.<br>
-  배역별 소품에서 장면을 선택하면 장면별 인아웃에 자동 반영됩니다.
+  수정 버튼으로 팝업에서 소품을 추가/수정하면 표와 장면별 인아웃에 반영됩니다.
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
