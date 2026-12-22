@@ -89,27 +89,42 @@ async function loadEdits() {
   PROP_DATA.roles.forEach((r, i) => {
     const id = 'role-' + i;
 
-    // 수정 중: PROP_DATA 우선 사용 (기존 propsJson 무시)
-    roleProps[id] = (r.props || '').split(',').map(p => ({
-      name: p.trim(),
-      scene: '',
-      status: 'todo',
-      innRole: '',
-      outRole: ''
-    })).filter(p => p.name);
-
-    // 장면 자동 매핑 (첫 등장)
-    const sceneList = (r.scenes || '').split(',').map(s => s.trim()).filter(Boolean);
-    roleProps[id] = roleProps[id].map((p, idx) => {
-      const scene = sceneList[idx] || '';
-      return {
-        name: p.name || '',
-        scene: scene,
+    // 저장된 데이터 우선 (유저가 설정한 정보 유지)
+    const saved = edits[`${id}|propsJson`];
+    if (saved) {
+      try {
+        roleProps[id] = JSON.parse(saved);
+      } catch (e) {
+        roleProps[id] = [];
+      }
+    } else {
+      // 저장 데이터가 없을 때만 PROP_DATA 사용
+      roleProps[id] = (r.props || '').split(',').map(p => ({
+        name: p.trim(),
+        scene: '',
         status: 'todo',
         innRole: '',
         outRole: ''
-      };
-    });
+      })).filter(p => p.name);
+
+      const sceneList = (r.scenes || '').split(',').map(s => s.trim()).filter(Boolean);
+      roleProps[id] = roleProps[id].map((p, idx) => ({
+        name: p.name || '',
+        scene: sceneList[idx] || '',
+        status: 'todo',
+        innRole: '',
+        outRole: ''
+      }));
+    }
+
+    // 필드 정규화
+    roleProps[id] = (roleProps[id] || []).map(p => ({
+      name: p.name || '',
+      scene: p.scene || '',
+      status: p.status || 'todo',
+      innRole: p.innRole || '',
+      outRole: p.outRole || ''
+    }));
 
     finalEditors[id] = edits[`${id}|finalEditor`] || '';
     roleMemos[id] = edits[`${id}|roleMemo`] || '';
