@@ -596,7 +596,7 @@ function renderCheck() {
     const id = 'role-' + i;
     const summary = getRoleCheckSummary(currentShow, id);
     const cls = summary === 'ready' ? 'check-ready' : summary === 'mixed' ? 'check-mixed' : 'check-todo';
-    html += `<button class="role-btn ${cls}" onclick="selectCheckRole('${id}')">${r.role}</button>`;
+    html += `<button class="role-btn ${cls}" onclick="selectCheckRole('${id}')" style="color:${ACCENT};">${r.role}</button>`;
   });
   html += '</div>';
 
@@ -617,7 +617,7 @@ function renderCheck() {
       return (sa === -1 ? 999 : sa) - (sb === -1 ? 999 : sb);
     });
 
-    html += `<h3 style="margin:16px 0 8px;">${roleName} 소품 체크 (${currentShow})</h3>
+    html += `<h3 style="margin:16px 0 8px; color:${ACCENT};">${roleName} 소품 체크 (${currentShow})</h3>
     <div class="timeline">
     `;
 
