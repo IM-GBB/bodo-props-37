@@ -568,12 +568,24 @@ function getRoleCheckSummary(show, roleId) {
   return 'mixed';
 }
 
+function getShowOverallStatus(show) {
+  const summaries = PROP_DATA.roles.map((_, i) => getRoleCheckSummary(show, 'role-' + i));
+  const readyCount = summaries.filter(s => s === 'ready').length;
+  if (readyCount === summaries.length) return 'ready';
+  if (readyCount === 0) return 'todo';
+  return 'mixed';
+}
+
 function renderCheck() {
   const el = document.getElementById('check');
   if (!el) return;
 
   let html = `<div class="show-selector">
-    ${SHOWS.map(s => `<button class="${s===currentShow?'active':''}" onclick="selectShow('${s}')">${s}</button>`).join('')}
+    ${SHOWS.map(s => {
+      const overall = getShowOverallStatus(s);
+      const cls = overall === 'ready' ? 'check-ready' : overall === 'mixed' ? 'check-mixed' : 'check-todo';
+      return `<button class="${s===currentShow?'active':''} ${cls}" onclick="selectShow('${s}')">${s}</button>`;
+    }).join('')}
   </div>
   <div class="role-buttons">
   `;
@@ -747,6 +759,13 @@ function showGuideTab(tab, btn) {
       <h4>공연 체크</h4>
       <ul>
         <li>위에서 회차를 선택합니다. (리허설, 9일 첫공 등)</li>
+        <li>회차 버튼 색상으로 전체 준비 상태를 확인할 수 있습니다.
+          <ul>
+            <li>초록: 모든 배역 준비 완료</li>
+            <li>회색: 아직 준비 안 됨</li>
+            <li>노랑: 일부만 준비됨</li>
+          </ul>
+        </li>
         <li>배역 버튼을 누르면 해당 배역 소품이 장면 순서대로 보입니다.</li>
         <li>소품을 클릭하면 <strong>준비됨 ↔ 대기</strong>로 바뀝니다.</li>
         <li>배역 버튼 색상:
