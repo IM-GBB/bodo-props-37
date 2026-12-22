@@ -297,9 +297,20 @@ function openRoleModal(roleId) {
 
   document.getElementById('modal-container').innerHTML = modalHtml;
 
-  // 공동 선택 시에만 팝업 (이미 선택된 상태에서 그냥 클릭하면 안 떠)
+  // 공동 다시 선택 시 팝업이 떠도록 처리
   const modal = document.getElementById('role-edit-modal');
   if (modal) {
+    modal.addEventListener('mousedown', function(e) {
+      const target = e.target;
+      if (target.tagName === 'SELECT' && (target.dataset.field === 'innRole' || target.dataset.field === 'outRole')) {
+        if (target.value === '공동') {
+          // 드롭다운을 열 때 값을 잠시 비워 다시 선택이 change를 발생시키도록
+          target.dataset.prev = target.value;
+          target.value = '';
+        }
+      }
+    });
+
     modal.addEventListener('change', function(e) {
       const target = e.target;
       if (target.tagName !== 'SELECT') return;
@@ -311,6 +322,15 @@ function openRoleModal(roleId) {
         openJointPopup(type, idx, current, v => target.setAttribute('data-joint', v));
       }
     });
+
+    // 드롭다운을 닫을 때 값이 비어 있으면 복원
+    modal.addEventListener('blur', function(e) {
+      const target = e.target;
+      if (target.tagName === 'SELECT' && target.dataset.prev && !target.value) {
+        target.value = target.dataset.prev;
+        delete target.dataset.prev;
+      }
+    }, true);
   }
 }
 
