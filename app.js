@@ -11,10 +11,11 @@ let roleMemos = {};
 let currentSceneToast = null;
 let pendingFinalEditor = {}; // roleId -> name (temporary until save)
 
+// 수정 대본 S# 기준
 const SCENE_OPTIONS = [
   "01 기자회견", "02 재판 직전", "03 법정", "04 연극반", "05 법정",
-  "06 잔디밭", "07 법정", "07 〈햄릿〉", "08 징계위원회", "09 신문사",
-  "10 유 대리의 회상", "11 잡지사", "12 동아리방", "13 모든 고문", "14 최후의 시간"
+  "06 잔디밭", "07 법정", "08 신문사", "09 잡지사", "10 동아리방",
+  "11 모든 고문", "12 최후의 시간"
 ];
 
 const ROLE_NAMES = ['정배', '주혁', '돈결', '승욱', '원달', '남자', '여자'];
@@ -88,30 +89,28 @@ async function loadEdits() {
   PROP_DATA.roles.forEach((r, i) => {
     const id = 'role-' + i;
 
-    const saved = edits[`${id}|propsJson`];
-    if (saved) {
-      try {
-        roleProps[id] = JSON.parse(saved);
-      } catch (e) {
-        roleProps[id] = [];
-      }
-    } else {
-      roleProps[id] = (r.props || '').split(',').map(p => ({
-        name: p.trim(),
-        scene: '',
+    // 수정 중: PROP_DATA 우선 사용 (기존 propsJson 무시)
+    roleProps[id] = (r.props || '').split(',').map(p => ({
+      name: p.trim(),
+      scene: '',
+      status: 'todo',
+      innRole: '',
+      outRole: ''
+    })).filter(p => p.name);
+
+    // 장면 자동 매핑 (첫 등장)
+    const sceneList = (r.scenes || '').split(',').map(s => s.trim()).filter(Boolean);
+    roleProps[id] = roleProps[id].map((p, idx) => {
+      // 간단히 순서대로 장면 할당 (정확히는 수동 조정 가능)
+      const scene = sceneList[idx] || '';
+      return {
+        name: p.name || '',
+        scene: scene,
         status: 'todo',
         innRole: '',
         outRole: ''
-      })).filter(p => p.name);
-    }
-
-    roleProps[id] = (roleProps[id] || []).map(p => ({
-      name: p.name || '',
-      scene: p.scene || '',
-      status: p.status || 'todo',
-      innRole: p.innRole || '',
-      outRole: p.outRole || ''
-    }));
+      };
+    });
 
     finalEditors[id] = edits[`${id}|finalEditor`] || '';
     roleMemos[id] = edits[`${id}|roleMemo`] || '';
@@ -303,7 +302,6 @@ function openRoleModal(roleId) {
 
   document.getElementById('modal-container').innerHTML = modalHtml;
 
-  // 공동 다시 선택 시 팝업이 떠도록 처리
   const modal = document.getElementById('role-edit-modal');
   if (modal) {
     modal.addEventListener('mousedown', function(e) {
@@ -341,12 +339,10 @@ function openRoleModal(roleId) {
 function selectFinalEditorTemp(roleId, name, btn) {
   const current = pendingFinalEditor[roleId] || '';
   if (current === name) {
-    // 다시 누르면 선택 취소
     pendingFinalEditor[roleId] = '';
     btn.style.background = '#e2e8f0';
     btn.style.color = '#1e293b';
   } else {
-    // 새로 선택
     pendingFinalEditor[roleId] = name;
     const container = document.getElementById('final-editor-buttons');
     if (container) {
@@ -399,7 +395,6 @@ function addPropInModal(roleId) {
 
   propsContainer.insertAdjacentHTML('beforeend', newPropHtml);
 
-  // 새 칸으로 스크롤
   const newDiv = propsContainer.lastElementChild;
   if (newDiv) {
     newDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -438,7 +433,6 @@ async function saveRoleFromModal(roleId) {
   const memo = memoInput ? memoInput.value.trim() : '';
   roleMemos[roleId] = memo;
 
-  // 최종 수정자는 저장 시에만 적용 (비워도 허용)
   const finalName = pendingFinalEditor[roleId] || '';
   finalEditors[roleId] = finalName;
   await saveEdit(roleId, 'finalEditor', finalName);
