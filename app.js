@@ -35,6 +35,8 @@ const DOUBLE_CAST = {
   '원달': ['승연', '경태']
 };
 
+const ACCENT = '#6d5efc';
+
 // 모달 열릴 때 배경 스크롤 잠금
 function lockBodyScroll() {
   document.body.style.overflow = 'hidden';
@@ -219,7 +221,7 @@ function openJointPopup(field, idx, currentValue, callback) {
         `).join('')}
       </div>
       <div style="text-align:center;">
-        <button onclick="confirmJoint('${field}', ${idx})" style="background:#3b82f6; color:white; margin-right:8px;">확인</button>
+        <button onclick="confirmJoint('${field}', ${idx})" style="background:${ACCENT}; color:white; margin-right:8px;">확인</button>
         <button onclick="document.getElementById('joint-popup').remove(); unlockBodyScroll();" style="background:#94a3b8; color:white;">취소</button>
       </div>
     </div>
@@ -265,7 +267,7 @@ function renderRoles() {
 
     const memo = roleMemos[id] || '';
     const memoDisplay = memo.trim()
-      ? `<span style="color:#3b82f6; cursor:pointer; text-decoration:underline;" onclick="showMemoPopup('${memo.replace(/'/g, "\\'")}')">메모 보기</span>`
+      ? `<span style="color:${ACCENT}; cursor:pointer; text-decoration:underline;" onclick="showMemoPopup('${memo.replace(/'/g, "\\'")}')">메모 보기</span>`
       : '-';
     const final = finalEditors[id] || '-';
 
@@ -274,7 +276,7 @@ function renderRoles() {
       <td>${propsHtml}</td>
       <td>${memoDisplay}</td>
       <td>${final}</td>
-      <td><button onclick="openRoleModal('${id}')" style="background:#3b82f6; color:white; border:none; padding:6px 12px; border-radius:6px; cursor:pointer;">수정</button></td>
+      <td><button onclick="openRoleModal('${id}')" style="background:${ACCENT}; color:white; border:none; padding:6px 12px; border-radius:6px; cursor:pointer;">수정</button></td>
     </tr>`;
   });
   html += '</tbody></table></div>';
@@ -342,7 +344,7 @@ function openRoleModal(roleId) {
   if (doubles.length) {
     doubles.forEach(name => {
       const isSelected = currentFinal === name;
-      modalHtml += `<button type="button" data-name="${name}" onclick="selectFinalEditorTemp('${roleId}', '${name}', this)" style="background:${isSelected ? '#3b82f6' : '#e2e8f0'}; color:${isSelected ? 'white' : '#1e293b'}; margin:4px 4px 0 0; padding:6px 12px; border:none; border-radius:6px; cursor:pointer;">${name}</button>`;
+      modalHtml += `<button type="button" data-name="${name}" onclick="selectFinalEditorTemp('${roleId}', '${name}', this)" style="background:${isSelected ? ACCENT : '#e2e8f0'}; color:${isSelected ? 'white' : '#1e293b'}; margin:4px 4px 0 0; padding:6px 12px; border:none; border-radius:6px; cursor:pointer;">${name}</button>`;
     });
   } else {
     modalHtml += `<div style="color:#64748b; font-size:0.85rem;">더블 캐스트 아님</div>`;
@@ -350,7 +352,7 @@ function openRoleModal(roleId) {
 
   modalHtml += `</div>
         <div style="margin-top:16px;">
-          <button onclick="saveRoleFromModal('${roleId}')" style="background:#3b82f6; color:white;">저장</button>
+          <button onclick="saveRoleFromModal('${roleId}')" style="background:${ACCENT}; color:white;">저장</button>
           <button onclick="closeModal()" style="background:#94a3b8; color:white;">취소</button>
         </div>
       </div>
@@ -411,7 +413,7 @@ function selectFinalEditorTemp(roleId, name, btn) {
         b.style.background = '#e2e8f0';
         b.style.color = '#1e293b';
       });
-      btn.style.background = '#3b82f6';
+      btn.style.background = ACCENT;
       btn.style.color = 'white';
     }
   }
@@ -622,7 +624,7 @@ function renderCheck() {
     let lastScene = null;
     sorted.forEach(p => {
       if (p.scene && p.scene !== lastScene) {
-        html += `<div style="font-weight:600; color:#3b82f6; margin:12px 0 6px;">${p.scene || '장면 미정'}</div>`;
+        html += `<div style="font-weight:600; color:${ACCENT}; margin:12px 0 6px;">${p.scene || '장면 미정'}</div>`;
         lastScene = p.scene;
       }
       const st = getCheckStatus(currentShow, selectedCheckRole, p.name);
