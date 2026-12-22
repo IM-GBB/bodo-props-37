@@ -773,7 +773,7 @@ function showGuideTab(tab, btn) {
         <li>저장하면 표와 장면별 인아웃에 즉시 반영됩니다.</li>
         <li>더블 캐스트는 최종 수정자를 선택할 수 있습니다. (다시 누르면 취소)</li>
       </ul>
-      <p style="color:#64748b; font-size:0.85rem; margin-top:8px;">예: 정배 선언문 → 장면 01 선택 → 반입 정배 → 저장</p>
+      <p style="color:${ACCENT}; font-size:0.85rem; margin-top:8px;">예: 정배 선언문 → 장면 01 선택 → 반입 정배 → 저장</p>
     `;
   } else if (tab === 'scenes') {
     content.innerHTML = `
@@ -784,7 +784,7 @@ function showGuideTab(tab, btn) {
         <li>반입/회수 담당자가 함께 표시됩니다.</li>
         <li>소품을 수정하면 여기서도 즉시 반영됩니다.</li>
       </ul>
-      <p style="color:#64748b; font-size:0.85rem; margin-top:8px;">예: 01 기자회견 장면에 선언문이 반입 정배·주혁으로 표시</p>
+      <p style="color:${ACCENT}; font-size:0.85rem; margin-top:8px;">예: 01 기자회견 장면에 선언문이 반입 정배·주혁으로 표시</p>
     `;
   } else {
     content.innerHTML = `
@@ -810,7 +810,7 @@ function showGuideTab(tab, btn) {
         <li>리허설만 배역별 <strong>리셋</strong> 버튼이 있습니다.</li>
         <li>배역별 소품을 수정하면 여기서도 즉시 반영됩니다.</li>
       </ul>
-      <p style="color:#64748b; font-size:0.85rem; margin-top:8px;">예: 리허설 → 정배 클릭 → 선언문 클릭하면 준비됨으로 변화</p>
+      <p style="color:${ACCENT}; font-size:0.85rem; margin-top:8px;">예: 리허설 → 정배 클릭 → 선언문 클릭하면 준비됨으로 변화</p>
     `;
   }
 }
