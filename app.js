@@ -30,6 +30,11 @@ function extractSceneNumbers(sceneStr) {
   return matches ? [...new Set(matches)].join(', ') : sceneStr;
 }
 
+function getSceneFullName(num) {
+  const found = SCENE_OPTIONS.find(s => s.startsWith(num));
+  return found || num;
+}
+
 async function loadStatuses() {
   const { data, error } = await sb.from('prop_status').select('*');
   if (error) { console.error(error); return; }
@@ -108,7 +113,16 @@ function renderRoles() {
     const id = 'role-' + i;
     const props = roleProps[id] || [];
     const propsText = props.map(p => p.name).join(', ') || '-';
-    const scenesText = [...new Set(props.map(p => extractSceneNumbers(p.scene)).filter(Boolean))].join(', ') || '-';
+
+    // 장면 숫자만 + 툴팁
+    const sceneNums = [...new Set(props.flatMap(p => (extractSceneNumbers(p.scene) || '').split(', ').filter(Boolean)))];
+    const scenesHtml = sceneNums.length
+      ? sceneNums.map(num => {
+          const full = getSceneFullName(num);
+          return `<span title="${full}" style="cursor:help; border-bottom:1px dotted #94a3b8;">${num}</span>`;
+        }).join(', ')
+      : '-';
+
     const memo = roleMemos[id] || '';
     const memoDisplay = memo.trim()
       ? `<span style="color:#3b82f6; cursor:pointer; text-decoration:underline;" onclick="showMemoPopup('${memo.replace(/'/g, "\\'")}')">메모 보기</span>`
@@ -119,7 +133,7 @@ function renderRoles() {
     html += `<tr>
       <td><strong>${r.role}</strong></td>
       <td>${propsText}</td>
-      <td>${scenesText}</td>
+      <td>${scenesHtml}</td>
       <td>${memoDisplay}</td>
       <td><span class="status ${statusClass(props[0]?.status || 'todo')}">${statusText}</span></td>
       <td>${final}</td>
@@ -259,22 +273,8 @@ function renderScenes() {
     </tr>`;
   });
 
-  Object.entries(roleProps).forEach(([roleId, props]) => {
-    props.forEach(p => {
-      if (p.scene && p.name) {
-        const inn = p.innRole ? p.innRole : '-';
-        const out = p.outRole ? p.outRole : '-';
-        html += `<tr style="background:#f0fdf4;">
-          <td>${p.scene}</td>
-          <td>${p.name} <span style="color:#64748b;font-size:0.8rem;">(배역 추가)</span></td>
-          <td>${inn}</td>
-          <td>${out}</td>
-          <td>-</td>
-          <td><span class="status ${statusClass(p.status)}">${statusLabel(p.status)}</span></td>
-        </tr>`;
-      }
-    });
-  });
+  // 녹색 추가 행 제거 (배역에서 자동 추가되던 부분)
+  // 필요 시 다시 넣을 수 있음
 
   html += '</tbody></table></div>';
   el.innerHTML = html;
