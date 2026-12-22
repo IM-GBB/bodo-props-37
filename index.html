@@ -108,18 +108,19 @@
     color: #475569;
   }
   /* 왼쪽 칸 고정 (sticky) */
-  th:first-child, td:first-child {
-    position: sticky;
-    left: 0;
-    z-index: 3;
-    background: #f1f5f9;
-    box-shadow: 2px 0 4px rgba(0,0,0,0.08);
+  table th:first-child,
+  table td:first-child {
+    position: sticky !important;
+    left: 0 !important;
+    z-index: 10 !important;
+    background: #f1f5f9 !important;
+    box-shadow: 2px 0 6px rgba(0,0,0,0.12) !important;
   }
-  td:first-child {
-    background: #ffffff;
+  table td:first-child {
+    background: #ffffff !important;
   }
-  tr:hover td:first-child {
-    background: #f8fafc;
+  table tr:hover td:first-child {
+    background: #f8fafc !important;
   }
   td:first-child, th:first-child {
     text-align: center;
@@ -145,10 +146,10 @@
   .status.ready { background: #d1fae5; color: #065f46; }
   .status.in { background: #dbeafe; color: #1e40af; }
   .status.out { background: #ffedd5; color: #9a3412; }
-  .status.todo { background: #cbd5e1; color: #334155; }
+  .status.todo { background: #94a3b8 !important; color: #1e293b !important; }
   .status.editing { background: #fef3c7; color: #92400e; }
   .status.check-ready { background: #d1fae5; color: #065f46; }
-  .status.check-todo { background: #cbd5e1; color: #334155; }
+  .status.check-todo { background: #94a3b8 !important; color: #1e293b !important; }
   .status.check-mixed { background: #fef3c7; color: #92400e; }
   .scene-num {
     cursor: pointer;
@@ -266,7 +267,7 @@
     border: 1px solid transparent;
   }
   .prop-chip.ready { background: #d1fae5; color: #065f46; }
-  .prop-chip.todo { background: #cbd5e1; color: #334155; }
+  .prop-chip.todo { background: #94a3b8; color: #1e293b; }
   /* 이용 안내 */
   .guide-tabs {
     display: flex;
@@ -306,24 +307,27 @@
       font-size: 0.75rem;
     }
     table { min-width: 480px; border-radius: 8px; }
-    th:first-child, td:first-child {
-      position: sticky;
-      left: 0;
-      z-index: 5;
-      background: #f1f5f9;
-      box-shadow: 2px 0 4px rgba(0,0,0,0.1);
-      min-width: 60px;
+    table th:first-child,
+    table td:first-child {
+      position: sticky !important;
+      left: 0 !important;
+      z-index: 20 !important;
+      background: #f1f5f9 !important;
+      box-shadow: 2px 0 6px rgba(0,0,0,0.15) !important;
+      min-width: 56px !important;
     }
-    td:first-child {
-      background: #ffffff;
+    table td:first-child {
+      background: #ffffff !important;
     }
-    tr:hover td:first-child {
-      background: #f8fafc;
+    table tr:hover td:first-child {
+      background: #f8fafc !important;
     }
     td:nth-child(2) { max-width: 160px; min-width: 120px; }
     .status { padding: 3px 6px; font-size: 0.7rem; min-width: 50px; }
+    .status.todo, .status.check-todo { background: #94a3b8 !important; color: #1e293b !important; }
     .role-btn { padding: 8px 12px; font-size: 0.85rem; min-width: 64px; }
     .prop-chip { padding: 4px 8px; font-size: 0.8rem; margin: 2px 4px 2px 0; }
+    .prop-chip.todo { background: #94a3b8 !important; color: #1e293b !important; }
     .timeline { margin-left: 12px; padding-left: 12px; }
   }
 </style>
