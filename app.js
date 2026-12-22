@@ -5,9 +5,9 @@ const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let statuses = {};
 let edits = {};
-let roleProps = {}; // roleId -> [{name, scene, status}]
-let finalEditors = {}; // roleId -> name
-let roleMemos = {}; // roleId -> memo text
+let roleProps = {}; // roleId -> [{name, scene, status, innRole, outRole}]
+let finalEditors = {};
+let roleMemos = {};
 
 const SCENE_OPTIONS = [
   "01 기자회견", "02 재판 직전", "03 법정", "04 연극반", "05 법정",
@@ -15,12 +15,20 @@ const SCENE_OPTIONS = [
   "10 유 대리의 회상", "11 잡지사", "12 동아리방", "13 모든 고문", "14 최후의 시간"
 ];
 
+const ROLE_NAMES = ['정배', '주혁', '돈결', '승욱', '원달', '남자', '여자'];
+
 const DOUBLE_CAST = {
   '정배': ['태호', '준헌'],
   '승욱': ['미옥', '장규'],
   '남자': ['민재', '상준'],
   '여자': ['서아', '나겸']
 };
+
+function extractSceneNumbers(sceneStr) {
+  if (!sceneStr) return '';
+  const matches = sceneStr.match(/\d+/g);
+  return matches ? [...new Set(matches)].join(', ') : sceneStr;
+}
 
 async function loadStatuses() {
   const { data, error } = await sb.from('prop_status').select('*');
@@ -44,10 +52,18 @@ async function loadEdits() {
       roleProps[id] = (r.props || '').split(',').map(p => ({
         name: p.trim(),
         scene: r.scenes || '',
-        status: 'todo'
+        status: 'todo',
+        innRole: '',
+        outRole: ''
       })).filter(p => p.name);
     }
-    roleProps[id] = (roleProps[id] || []).map(p => ({ name: p.name, scene: p.scene || '', status: p.status || 'todo' }));
+    roleProps[id] = (roleProps[id] || []).map(p => ({
+      name: p.name || '',
+      scene: p.scene || '',
+      status: p.status || 'todo',
+      innRole: p.innRole || '',
+      outRole: p.outRole || ''
+    }));
     finalEditors[id] = edits[`${id}|finalEditor`] || '';
     roleMemos[id] = edits[`${id}|roleMemo`] || '';
   });
@@ -68,7 +84,6 @@ function statusClass(s) {
   return s || 'todo';
 }
 
-// 메모 팝업
 function showMemoPopup(text) {
   if (!text || !text.trim()) return;
   const overlay = document.createElement('div');
@@ -86,7 +101,6 @@ function showMemoPopup(text) {
   document.body.appendChild(overlay);
 }
 
-// 배역별 표 렌더링
 function renderRoles() {
   const el = document.getElementById('roles');
   let html = '<div class="table-wrapper"><table><thead><tr><th>배역</th><th>준비 소품</th><th>관련 장면</th><th>메모</th><th>상태</th><th>최종 수정</th><th></th></tr></thead><tbody>';
@@ -94,10 +108,10 @@ function renderRoles() {
     const id = 'role-' + i;
     const props = roleProps[id] || [];
     const propsText = props.map(p => p.name).join(', ') || '-';
-    const scenesText = [...new Set(props.map(p => p.scene).filter(Boolean))].join(', ') || '-';
+    const scenesText = [...new Set(props.map(p => extractSceneNumbers(p.scene)).filter(Boolean))].join(', ') || '-';
     const memo = roleMemos[id] || '';
-    const memoDisplay = memo.trim() 
-      ? `<span style="color:#3b82f6; cursor:pointer; text-decoration:underline;" onclick="showMemoPopup(\"${memo.replace(/"/g, '"')}\")">메모 보기</span>`
+    const memoDisplay = memo.trim()
+      ? `<span style="color:#3b82f6; cursor:pointer; text-decoration:underline;" onclick="showMemoPopup('${memo.replace(/'/g, "\\'")}')">메모 보기</span>`
       : '-';
     const statusText = props.length ? statusLabel(props[0].status) : '대기';
     const final = finalEditors[id] || '-';
@@ -116,7 +130,6 @@ function renderRoles() {
   el.innerHTML = html;
 }
 
-// 모달 열기
 function openRoleModal(roleId) {
   const roleIndex = parseInt(roleId.split('-')[1]);
   const roleName = PROP_DATA.roles[roleIndex].role;
@@ -139,7 +152,17 @@ function openRoleModal(roleId) {
           <option value="">장면 선택</option>
           ${SCENE_OPTIONS.map(s => `<option ${p.scene===s?'selected':''}>${s}</option>`).join('')}
         </select>
-        <select data-idx="${idx}" data-field="status">
+        <div style="display:flex; gap:8px; margin-top:4px;">
+          <select data-idx="${idx}" data-field="innRole" style="flex:1;">
+            <option value="">반입 담당</option>
+            ${ROLE_NAMES.map(rn => `<option ${p.innRole===rn?'selected':''}>${rn}</option>`).join('')}
+          </select>
+          <select data-idx="${idx}" data-field="outRole" style="flex:1;">
+            <option value="">회수 담당</option>
+            ${ROLE_NAMES.map(rn => `<option ${p.outRole===rn?'selected':''}>${rn}</option>`).join('')}
+          </select>
+        </div>
+        <select data-idx="${idx}" data-field="status" style="margin-top:4px;">
           <option value="todo" ${p.status==='todo'?'selected':''}>대기</option>
           <option value="ready" ${p.status==='ready'?'selected':''}>확인</option>
           <option value="editing" ${p.status==='editing'?'selected':''}>수정중</option>
@@ -182,7 +205,7 @@ function closeModal() {
 
 function addPropInModal(roleId) {
   if (!roleProps[roleId]) roleProps[roleId] = [];
-  roleProps[roleId].push({ name: '', scene: '', status: 'todo' });
+  roleProps[roleId].push({ name: '', scene: '', status: 'todo', innRole: '', outRole: '' });
   openRoleModal(roleId);
 }
 
@@ -202,8 +225,10 @@ async function saveRoleFromModal(roleId) {
   indices.forEach(idx => {
     const name = modal.querySelector(`[data-idx="${idx}"][data-field="name"]`)?.value || '';
     const scene = modal.querySelector(`[data-idx="${idx}"][data-field="scene"]`)?.value || '';
+    const innRole = modal.querySelector(`[data-idx="${idx}"][data-field="innRole"]`)?.value || '';
+    const outRole = modal.querySelector(`[data-idx="${idx}"][data-field="outRole"]`)?.value || '';
     const status = modal.querySelector(`[data-idx="${idx}"][data-field="status"]`)?.value || 'todo';
-    if (name.trim()) newProps.push({ name: name.trim(), scene, status });
+    if (name.trim()) newProps.push({ name: name.trim(), scene, innRole, outRole, status });
   });
   roleProps[roleId] = newProps;
 
@@ -217,7 +242,6 @@ async function saveRoleFromModal(roleId) {
   renderAll();
 }
 
-// 장면별 인아웃
 function renderScenes() {
   const el = document.getElementById('scenes');
   let html = '<div class="table-wrapper"><table><thead><tr><th>장면</th><th>소품</th><th>IN 반입</th><th>OUT 회수</th><th>메모</th><th>상태</th></tr></thead><tbody>';
@@ -238,11 +262,13 @@ function renderScenes() {
   Object.entries(roleProps).forEach(([roleId, props]) => {
     props.forEach(p => {
       if (p.scene && p.name) {
+        const inn = p.innRole ? p.innRole : '-';
+        const out = p.outRole ? p.outRole : '-';
         html += `<tr style="background:#f0fdf4;">
           <td>${p.scene}</td>
           <td>${p.name} <span style="color:#64748b;font-size:0.8rem;">(배역 추가)</span></td>
-          <td>-</td>
-          <td>-</td>
+          <td>${inn}</td>
+          <td>${out}</td>
           <td>-</td>
           <td><span class="status ${statusClass(p.status)}">${statusLabel(p.status)}</span></td>
         </tr>`;
