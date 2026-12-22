@@ -35,6 +35,23 @@ const DOUBLE_CAST = {
   '원달': ['승연', '경태']
 };
 
+// 모달 열릴 때 배경 스크롤 잠금
+function lockBodyScroll() {
+  document.body.style.overflow = 'hidden';
+  document.body.style.position = 'fixed';
+  document.body.style.width = '100%';
+  document.body.style.top = `-${window.scrollY}px`;
+}
+
+function unlockBodyScroll() {
+  const scrollY = document.body.style.top;
+  document.body.style.overflow = '';
+  document.body.style.position = '';
+  document.body.style.width = '';
+  document.body.style.top = '';
+  window.scrollTo(0, parseInt(scrollY || '0') * -1);
+}
+
 function extractSceneNumbers(sceneStr) {
   if (!sceneStr) return '';
   const matches = sceneStr.match(/\d+/g);
@@ -166,15 +183,21 @@ function statusClass(s) {
 
 function showMemoPopup(text) {
   if (!text || !text.trim()) return;
+  lockBodyScroll();
   const overlay = document.createElement('div');
   overlay.className = 'modal-overlay';
-  overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
+  overlay.onclick = (e) => { 
+    if (e.target === overlay) {
+      overlay.remove();
+      unlockBodyScroll();
+    }
+  };
   overlay.innerHTML = `
     <div class="modal" style="max-width:480px;">
       <h3>메모</h3>
       <div style="white-space:pre-wrap; line-height:1.6;">${text}</div>
       <div style="margin-top:16px; text-align:right;">
-        <button onclick="this.closest('.modal-overlay').remove()" style="background:#94a3b8; color:white;">닫기</button>
+        <button onclick="this.closest('.modal-overlay').remove(); unlockBodyScroll();" style="background:#94a3b8; color:white;">닫기</button>
       </div>
     </div>
   `;
@@ -182,6 +205,7 @@ function showMemoPopup(text) {
 }
 
 function openJointPopup(field, idx, currentValue, callback) {
+  lockBodyScroll();
   const selected = (currentValue || '').split(',').map(s => s.trim()).filter(Boolean);
   let html = `<div class="modal-overlay" id="joint-popup" style="z-index:1001;">
     <div class="modal" style="max-width:420px; text-align:center;">
@@ -196,7 +220,7 @@ function openJointPopup(field, idx, currentValue, callback) {
       </div>
       <div style="text-align:center;">
         <button onclick="confirmJoint('${field}', ${idx})" style="background:#3b82f6; color:white; margin-right:8px;">확인</button>
-        <button onclick="document.getElementById('joint-popup').remove()" style="background:#94a3b8; color:white;">취소</button>
+        <button onclick="document.getElementById('joint-popup').remove(); unlockBodyScroll();" style="background:#94a3b8; color:white;">취소</button>
       </div>
     </div>
   </div>`;
@@ -207,6 +231,7 @@ function openJointPopup(field, idx, currentValue, callback) {
     const values = Array.from(checks).map(cb => cb.value).join(', ');
     callback(values);
     document.getElementById('joint-popup').remove();
+    unlockBodyScroll();
   };
 }
 
@@ -257,6 +282,7 @@ function renderRoles() {
 }
 
 function openRoleModal(roleId) {
+  lockBodyScroll();
   const roleIndex = parseInt(roleId.split('-')[1]);
   const roleName = PROP_DATA.roles[roleIndex].role;
   const props = roleProps[roleId] || [];
@@ -393,6 +419,7 @@ function selectFinalEditorTemp(roleId, name, btn) {
 
 function closeModal() {
   document.getElementById('modal-container').innerHTML = '';
+  unlockBodyScroll();
 }
 
 function addPropInModal(roleId) {
@@ -655,9 +682,15 @@ document.querySelectorAll('nav button').forEach(btn => {
 
 // ===== 이용 안내 =====
 function openGuide() {
+  lockBodyScroll();
   const overlay = document.createElement('div');
   overlay.className = 'modal-overlay';
-  overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
+  overlay.onclick = (e) => { 
+    if (e.target === overlay) {
+      overlay.remove();
+      unlockBodyScroll();
+    }
+  };
 
   overlay.innerHTML = `
     <div class="modal" style="max-width:560px;">
@@ -669,7 +702,7 @@ function openGuide() {
       </div>
       <div id="guide-content" class="guide-content"></div>
       <div style="margin-top:16px; text-align:right;">
-        <button onclick="this.closest('.modal-overlay').remove()" style="background:#94a3b8; color:white;">닫기</button>
+        <button onclick="this.closest('.modal-overlay').remove(); unlockBodyScroll();" style="background:#94a3b8; color:white;">닫기</button>
       </div>
     </div>
   `;
