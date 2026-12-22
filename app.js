@@ -35,6 +35,29 @@ function getSceneFullName(num) {
   return found || num;
 }
 
+function showSceneTooltip(num, event) {
+  const full = getSceneFullName(num);
+  // 간단한 토스트 형태로 표시 (모바일/타치 호환)
+  const toast = document.createElement('div');
+  toast.textContent = full;
+  toast.style.cssText = `
+    position: fixed;
+    background: #1e293b;
+    color: white;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    z-index: 9999;
+    pointer-events: none;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  `;
+  const rect = event.target.getBoundingClientRect();
+  toast.style.left = Math.max(8, rect.left) + 'px';
+  toast.style.top = (rect.bottom + 6) + 'px';
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 1800);
+}
+
 async function loadStatuses() {
   const { data, error } = await sb.from('prop_status').select('*');
   if (error) { console.error(error); return; }
@@ -114,12 +137,11 @@ function renderRoles() {
     const props = roleProps[id] || [];
     const propsText = props.map(p => p.name).join(', ') || '-';
 
-    // 장면 숫자만 + 툴팁
     const sceneNums = [...new Set(props.flatMap(p => (extractSceneNumbers(p.scene) || '').split(', ').filter(Boolean)))];
     const scenesHtml = sceneNums.length
       ? sceneNums.map(num => {
           const full = getSceneFullName(num);
-          return `<span title="${full}" style="cursor:help; border-bottom:1px dotted #94a3b8;">${num}</span>`;
+          return `<span class="scene-num" title="${full}" onclick="showSceneTooltip('${num}', event)">${num}</span>`;
         }).join(', ')
       : '-';
 
@@ -272,9 +294,6 @@ function renderScenes() {
       <td><span class="status ${statusClass(st)}" onclick="cycleStatus('${id}')">${statusLabel(st)}</span></td>
     </tr>`;
   });
-
-  // 녹색 추가 행 제거 (배역에서 자동 추가되던 부분)
-  // 필요 시 다시 넣을 수 있음
 
   html += '</tbody></table></div>';
   el.innerHTML = html;
