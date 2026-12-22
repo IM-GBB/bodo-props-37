@@ -83,20 +83,24 @@ async function loadEdits() {
   edits = {};
   (data || []).forEach(row => { edits[`${row.id}|${row.field}`] = row.content; });
 
+  // 원본 데이터로 다시 초기화 (원본 소품 복원)
   PROP_DATA.roles.forEach((r, i) => {
     const id = 'role-' + i;
-    const raw = edits[`${id}|propsJson`];
-    if (raw) {
-      try { roleProps[id] = JSON.parse(raw); } catch(e) { roleProps[id] = []; }
-    } else {
-      roleProps[id] = (r.props || '').split(',').map(p => ({
-        name: p.trim(),
-        scene: r.scenes || '',
-        status: 'todo',
-        innRole: '',
-        outRole: ''
-      })).filter(p => p.name);
-    }
+    // 원본 props로 초기화
+    roleProps[id] = (r.props || '').split(',').map(p => ({
+      name: p.trim(),
+      scene: r.scenes || '',
+      status: 'todo',
+      innRole: '',
+      outRole: ''
+    })).filter(p => p.name);
+
+    // 저장된 편집이 있으면 그것을 우선 (아래 주석 해제하면 항상 원본 유지)
+    // const raw = edits[`${id}|propsJson`];
+    // if (raw) {
+    //   try { roleProps[id] = JSON.parse(raw); } catch(e) {}
+    // }
+
     roleProps[id] = (roleProps[id] || []).map(p => ({
       name: p.name || '',
       scene: p.scene || '',
