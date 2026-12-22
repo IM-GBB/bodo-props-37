@@ -520,7 +520,7 @@ function renderScenes() {
   el.innerHTML = html;
 }
 
-// ===== 공연 체크 =====
+// ===== 공연 체크 (배역별 소품과 연동) =====
 function getCheckStatus(show, roleId, propName) {
   return checkStatuses[`${show}|${roleId}|${propName}`] || 'todo';
 }
@@ -568,9 +568,9 @@ function renderCheck() {
   if (selectedCheckRole) {
     const roleIndex = parseInt(selectedCheckRole.split('-')[1]);
     const roleName = PROP_DATA.roles[roleIndex].role;
+    // 항상 최신 roleProps를 사용 (배역별 소품과 연동)
     const props = roleProps[selectedCheckRole] || [];
 
-    // 장면순 정렬
     const sorted = [...props].sort((a, b) => {
       const sa = SCENE_OPTIONS.indexOf(a.scene);
       const sb = SCENE_OPTIONS.indexOf(b.scene);
@@ -672,6 +672,8 @@ async function init() {
       if (payload.new) {
         const key = `${payload.new.id}|${payload.new.field}`;
         edits[key] = payload.new.content;
+
+        // 배역별 소품 변경 시 즉시 반영
         if (payload.new.field === 'propsJson') {
           try { roleProps[payload.new.id] = JSON.parse(payload.new.content); } catch(e) {}
         }
@@ -681,11 +683,9 @@ async function init() {
         if (payload.new.field === 'roleMemo') {
           roleMemos[payload.new.id] = payload.new.content;
         }
+        // 공연 체크 상태
         if (payload.new.id === 'check') {
-          const parts = payload.new.field.split('|');
-          if (parts.length >= 3) {
-            checkStatuses[payload.new.field] = payload.new.content;
-          }
+          checkStatuses[payload.new.field] = payload.new.content;
         }
       }
       renderAll();
