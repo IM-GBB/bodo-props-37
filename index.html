@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>보도지침 · 소품 관리 (37기)</title>
 <style>
   :root {
@@ -23,6 +23,8 @@
   html, body {
     overflow-x: hidden;
     overscroll-behavior-x: none;
+    width: 100%;
+    max-width: 100%;
   }
   body {
     margin: 0;
@@ -31,6 +33,7 @@
     color: var(--text);
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
+    position: relative;
   }
   .sticky-top {
     position: sticky;
@@ -126,8 +129,9 @@
     border-radius: 20px;
     background: white;
     box-shadow: 0 4px 20px rgba(0,0,0,0.04);
-    overscroll-behavior-x: contain;
+    overscroll-behavior-x: none;
     -webkit-overflow-scrolling: touch;
+    max-width: 100%;
   }
   table {
     width: 100%;
@@ -364,6 +368,7 @@
   .guide-content h4 { margin: 12px 0 8px; font-size: 1rem; font-weight: 600; }
   .guide-content ul { margin: 8px 0; padding-left: 18px; }
   .guide-content li { margin-bottom: 6px; }
+  .guide-content strong { color: var(--accent); }
   @media (max-width: 768px) {
     header { padding: 16px 16px 4px; }
     header h1 { font-size: 1.25rem; }
