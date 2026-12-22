@@ -86,7 +86,6 @@ async function loadEdits() {
   PROP_DATA.roles.forEach((r, i) => {
     const id = 'role-' + i;
 
-    // 저장된 propsJson이 있으면 그것을 우선 사용 (테스트 데이터 유지)
     const saved = edits[`${id}|propsJson`];
     if (saved) {
       try {
@@ -95,7 +94,6 @@ async function loadEdits() {
         roleProps[id] = [];
       }
     } else {
-      // 없으면 원본으로 초기화
       roleProps[id] = (r.props || '').split(',').map(p => ({
         name: p.trim(),
         scene: '',
@@ -251,12 +249,12 @@ function openRoleModal(roleId) {
           ${SCENE_OPTIONS.map(s => `<option ${p.scene===s?'selected':''}>${s}</option>`).join('')}
         </select>
         <div style="display:flex; gap:8px; margin-top:4px;">
-          <select data-idx="${idx}" data-field="innRole" style="flex:1;" data-joint="${isInnJoint ? (p.innRole || '') : ''}" onchange="if(this.value==='공동') openJointPopup('inn', ${idx}, this.getAttribute('data-joint') || '${(p.innRole||'').replace(/'/g,"\\'")}', v => this.setAttribute('data-joint', v))">
+          <select data-idx="${idx}" data-field="innRole" style="flex:1;" data-joint="${isInnJoint ? (p.innRole || '') : ''}">
             <option value="">반입 담당</option>
             <option value="공동" ${isInnJoint?'selected':''}>공동</option>
             ${ROLE_NAMES.map(rn => `<option ${!isInnJoint && p.innRole===rn?'selected':''}>${rn}</option>`).join('')}
           </select>
-          <select data-idx="${idx}" data-field="outRole" style="flex:1;" data-joint="${isOutJoint ? (p.outRole || '') : ''}" onchange="if(this.value==='공동') openJointPopup('out', ${idx}, this.getAttribute('data-joint') || '${(p.outRole||'').replace(/'/g,"\\'")}', v => this.setAttribute('data-joint', v))">
+          <select data-idx="${idx}" data-field="outRole" style="flex:1;" data-joint="${isOutJoint ? (p.outRole || '') : ''}">
             <option value="">회수 담당</option>
             <option value="회수 없음" ${p.outRole==='회수 없음'?'selected':''}>회수 없음</option>
             <option value="공동" ${isOutJoint?'selected':''}>공동</option>
@@ -298,6 +296,27 @@ function openRoleModal(roleId) {
   `;
 
   document.getElementById('modal-container').innerHTML = modalHtml;
+
+  // 이벤트 리스너 등록 (인라인 onchange 문제 해결)
+  document.querySelectorAll('#modal-props select[data-field="innRole"]').forEach(sel => {
+    sel.addEventListener('change', function() {
+      if (this.value === '공동') {
+        const idx = this.dataset.idx;
+        const current = this.getAttribute('data-joint') || '';
+        openJointPopup('inn', idx, current, v => this.setAttribute('data-joint', v));
+      }
+    });
+  });
+
+  document.querySelectorAll('#modal-props select[data-field="outRole"]').forEach(sel => {
+    sel.addEventListener('change', function() {
+      if (this.value === '공동') {
+        const idx = this.dataset.idx;
+        const current = this.getAttribute('data-joint') || '';
+        openJointPopup('out', idx, current, v => this.setAttribute('data-joint', v));
+      }
+    });
+  });
 }
 
 function closeModal() {
