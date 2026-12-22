@@ -93,12 +93,10 @@
     font-size: 0.85rem;
     color: #475569;
   }
-  /* 배역 이름 중앙 정렬 */
   td:first-child, th:first-child {
     text-align: center;
     min-width: 80px;
   }
-  /* 준비 소품 칸 줄바꿈 허용 */
   td:nth-child(2) {
     white-space: normal;
     max-width: 420px;
@@ -121,6 +119,9 @@
   .status.out { background: #ffedd5; color: #9a3412; }
   .status.todo { background: #f1f5f9; color: #475569; }
   .status.editing { background: #fef3c7; color: #92400e; }
+  .status.check-ready { background: #d1fae5; color: #065f46; }
+  .status.check-todo { background: #f1f5f9; color: #475569; }
+  .status.check-mixed { background: #fef3c7; color: #92400e; }
   .scene-num {
     cursor: pointer;
     border-bottom: 1px dotted #94a3b8;
@@ -169,6 +170,75 @@
     margin-top: 40px;
     background: white;
   }
+  /* 공연 체크 전용 */
+  .show-selector {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .show-selector button {
+    background: #fff;
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    border-radius: 20px;
+    cursor: pointer;
+  }
+  .show-selector button.active {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+  }
+  .role-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .role-btn {
+    padding: 10px 18px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #fff;
+    cursor: pointer;
+    font-weight: 500;
+    min-width: 80px;
+    text-align: center;
+  }
+  .role-btn.check-ready { background: #d1fae5; border-color: #6ee7b7; }
+  .role-btn.check-todo { background: #f1f5f9; }
+  .role-btn.check-mixed { background: #fef3c7; border-color: #fcd34d; }
+  .timeline {
+    position: relative;
+    margin-left: 20px;
+    padding-left: 20px;
+    border-left: 2px solid #e2e8f0;
+  }
+  .timeline-item {
+    margin-bottom: 16px;
+    position: relative;
+  }
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -26px;
+    top: 6px;
+    width: 10px;
+    height: 10px;
+    background: #3b82f6;
+    border-radius: 50%;
+  }
+  .prop-chip {
+    display: inline-block;
+    padding: 6px 12px;
+    margin: 4px 6px 4px 0;
+    border-radius: 16px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    border: 1px solid transparent;
+  }
+  .prop-chip.ready { background: #d1fae5; color: #065f46; }
+  .prop-chip.todo { background: #f1f5f9; color: #475569; }
   @media (max-width: 768px) {
     header { padding: 12px 16px; }
     header h1 { font-size: 1.2rem; }
@@ -189,11 +259,13 @@
 <nav>
   <button class="active" data-tab="roles">배역별 소품</button>
   <button data-tab="scenes">장면별 인아웃</button>
+  <button data-tab="check">공연 체크</button>
 </nav>
 
 <main>
   <div id="roles" class="section active"></div>
   <div id="scenes" class="section"></div>
+  <div id="check" class="section"></div>
 </main>
 
 <div id="modal-container"></div>
