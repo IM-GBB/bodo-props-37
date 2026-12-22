@@ -186,9 +186,9 @@ function renderRoles() {
           }).join(', ')
         : '';
       const namePart = numsHtml ? `${p.name} (${numsHtml})` : p.name;
-      const statusBadge = `<span class="status ${statusClass(p.status)}" style="margin-left:6px; font-size:0.75rem;">${statusLabel(p.status)}</span>`;
-      return namePart + statusBadge;
-    }).join(', ') || '-';
+      // 소품 이름 자체를 상태 색 박스 안에 넣기
+      return `<span class="status ${statusClass(p.status)}" style="margin:2px 4px 2px 0; display:inline-block;">${namePart}</span>`;
+    }).join(' ') || '-';
 
     const memo = roleMemos[id] || '';
     const memoDisplay = memo.trim()
