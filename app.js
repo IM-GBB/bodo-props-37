@@ -43,10 +43,12 @@ async function loadEdits() {
       roleProps[id] = (r.props || '').split(',').map(p => ({
         name: p.trim(),
         scene: r.scenes || '',
-        note: r.note || '',
+        note: '', // 비고 비움
         status: 'todo'
       })).filter(p => p.name);
     }
+    // 기존 데이터에 비고가 있어도 비우기
+    roleProps[id] = (roleProps[id] || []).map(p => ({ ...p, note: '' }));
     finalEditors[id] = edits[`${id}|finalEditor`] || '';
   });
 }
@@ -69,7 +71,7 @@ function statusClass(s) {
 // 배역별 표 렌더링
 function renderRoles() {
   const el = document.getElementById('roles');
-  let html = '<table><thead><tr><th>배역</th><th>준비 소품</th><th>관련 장면</th><th>비고</th><th>상태</th><th>최종 수정</th><th></th></tr></thead><tbody>';
+  let html = '<div class="table-wrapper"><table><thead><tr><th>배역</th><th>준비 소품</th><th>관련 장면</th><th>비고</th><th>상태</th><th>최종 수정</th><th></th></tr></thead><tbody>';
   PROP_DATA.roles.forEach((r, i) => {
     const id = 'role-' + i;
     const props = roleProps[id] || [];
@@ -89,7 +91,7 @@ function renderRoles() {
       <td><button onclick="openRoleModal('${id}')" style="background:#3b82f6; color:white; border:none; padding:6px 12px; border-radius:6px; cursor:pointer;">수정</button></td>
     </tr>`;
   });
-  html += '</tbody></table>';
+  html += '</tbody></table></div>';
   el.innerHTML = html;
 }
 
@@ -158,13 +160,12 @@ function closeModal() {
 function addPropInModal(roleId) {
   if (!roleProps[roleId]) roleProps[roleId] = [];
   roleProps[roleId].push({ name: '', scene: '', note: '', status: 'todo' });
-  openRoleModal(roleId); // 재오픈으로 갱신
+  openRoleModal(roleId);
 }
 
 function setFinalEditor(roleId, name) {
   finalEditors[roleId] = name;
   saveEdit(roleId, 'finalEditor', name);
-  // 모달 안에서 바로 표시를 위해 닫고 다시 열기
   closeModal();
   openRoleModal(roleId);
 }
@@ -191,7 +192,7 @@ async function saveRoleFromModal(roleId) {
 // 장면별 인아웃
 function renderScenes() {
   const el = document.getElementById('scenes');
-  let html = '<table><thead><tr><th>장면</th><th>소품</th><th>IN 반입</th><th>OUT 회수</th><th>메모</th><th>상태</th></tr></thead><tbody>';
+  let html = '<div class="table-wrapper"><table><thead><tr><th>장면</th><th>소품</th><th>IN 반입</th><th>OUT 회수</th><th>메모</th><th>상태</th></tr></thead><tbody>';
 
   PROP_DATA.scenes.forEach((s, i) => {
     const id = 'scene-' + i;
@@ -221,7 +222,7 @@ function renderScenes() {
     });
   });
 
-  html += '</tbody></table>';
+  html += '</tbody></table></div>';
   el.innerHTML = html;
 }
 
