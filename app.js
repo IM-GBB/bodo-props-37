@@ -232,7 +232,7 @@ function openRoleModal(roleId) {
 
   let modalHtml = `
     <div class="modal-overlay" onclick="if(event.target.classList.contains('modal-overlay')) closeModal()">
-      <div class="modal">
+      <div class="modal" id="role-edit-modal">
         <h3>${roleName} 소품 수정</h3>
         <div id="modal-props">
   `;
@@ -297,26 +297,21 @@ function openRoleModal(roleId) {
 
   document.getElementById('modal-container').innerHTML = modalHtml;
 
-  // 이벤트 리스너 등록 (인라인 onchange 문제 해결)
-  document.querySelectorAll('#modal-props select[data-field="innRole"]').forEach(sel => {
-    sel.addEventListener('change', function() {
-      if (this.value === '공동') {
-        const idx = this.dataset.idx;
-        const current = this.getAttribute('data-joint') || '';
-        openJointPopup('inn', idx, current, v => this.setAttribute('data-joint', v));
+  // 이벤트 디레거이션으로 공동 팝업 안정적으로 처리
+  const modal = document.getElementById('role-edit-modal');
+  if (modal) {
+    modal.addEventListener('change', function(e) {
+      const target = e.target;
+      if (target.tagName !== 'SELECT') return;
+      const field = target.dataset.field;
+      if ((field === 'innRole' || field === 'outRole') && target.value === '공동') {
+        const idx = target.dataset.idx;
+        const current = target.getAttribute('data-joint') || '';
+        const type = field === 'innRole' ? 'inn' : 'out';
+        openJointPopup(type, idx, current, v => target.setAttribute('data-joint', v));
       }
     });
-  });
-
-  document.querySelectorAll('#modal-props select[data-field="outRole"]').forEach(sel => {
-    sel.addEventListener('change', function() {
-      if (this.value === '공동') {
-        const idx = this.dataset.idx;
-        const current = this.getAttribute('data-joint') || '';
-        openJointPopup('out', idx, current, v => this.setAttribute('data-joint', v));
-      }
-    });
-  });
+  }
 }
 
 function closeModal() {
