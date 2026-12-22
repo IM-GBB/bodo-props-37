@@ -11,6 +11,13 @@ let roleMemos = {};
 let currentSceneToast = null;
 let pendingFinalEditor = {}; // roleId -> name (temporary until save)
 
+// 공연 체크
+let currentShow = '리허설';
+let checkStatuses = {}; // key: show|roleId|propName -> 'ready' | 'todo'
+let selectedCheckRole = null;
+
+const SHOWS = ['리허설', '9일 첫공', '9일 막공', '10일 첫공', '10일 막공'];
+
 // 수정 대본 S# 기준
 const SCENE_OPTIONS = [
   "01 기자회견", "02 재판 직전", "03 법정", "04 연극반", "05 법정",
@@ -89,7 +96,6 @@ async function loadEdits() {
   PROP_DATA.roles.forEach((r, i) => {
     const id = 'role-' + i;
 
-    // 저장된 데이터 우선 (유저가 설정한 정보 유지)
     const saved = edits[`${id}|propsJson`];
     if (saved) {
       try {
@@ -98,7 +104,6 @@ async function loadEdits() {
         roleProps[id] = [];
       }
     } else {
-      // 저장 데이터가 없을 때만 PROP_DATA 사용
       roleProps[id] = (r.props || '').split(',').map(p => ({
         name: p.trim(),
         scene: '',
@@ -117,7 +122,6 @@ async function loadEdits() {
       }));
     }
 
-    // 필드 정규화
     roleProps[id] = (roleProps[id] || []).map(p => ({
       name: p.name || '',
       scene: p.scene || '',
@@ -128,6 +132,20 @@ async function loadEdits() {
 
     finalEditors[id] = edits[`${id}|finalEditor`] || '';
     roleMemos[id] = edits[`${id}|roleMemo`] || '';
+  });
+
+  // 공연 체크 상태 로드
+  checkStatuses = {};
+  Object.keys(edits).forEach(key => {
+    if (key.startsWith('check|')) {
+      const parts = key.split('|');
+      if (parts.length >= 4) {
+        const show = parts[1];
+        const roleId = parts[2];
+        const propName = parts.slice(3).join('|');
+        checkStatuses[`${show}|${roleId}|${propName}`] = edits[key];
+      }
+    }
   });
 }
 
@@ -473,7 +491,6 @@ function renderScenes() {
       });
     });
 
-    // 가나다순 정렬
     propsForScene.sort((a, b) => a.name.localeCompare(b.name, 'ko'));
 
     if (propsForScene.length > 0) {
@@ -503,6 +520,110 @@ function renderScenes() {
   el.innerHTML = html;
 }
 
+// ===== 공연 체크 =====
+function getCheckStatus(show, roleId, propName) {
+  return checkStatuses[`${show}|${roleId}|${propName}`] || 'todo';
+}
+
+function setCheckStatus(show, roleId, propName, status) {
+  const key = `${show}|${roleId}|${propName}`;
+  checkStatuses[key] = status;
+  saveEdit('check', key, status);
+}
+
+function getRoleCheckSummary(show, roleId) {
+  const props = roleProps[roleId] || [];
+  if (!props.length) return 'todo';
+  const statuses = props.map(p => getCheckStatus(show, roleId, p.name));
+  const readyCount = statuses.filter(s => s === 'ready').length;
+  if (readyCount === statuses.length) return 'ready';
+  if (readyCount === 0) return 'todo';
+  return 'mixed';
+}
+
+function renderCheck() {
+  const el = document.getElementById('check');
+  if (!el) return;
+
+  let html = `<div class="show-selector">
+    ${SHOWS.map(s => `<button class="${s===currentShow?'active':''}" onclick="selectShow('${s}')">${s}</button>`).join('')}
+  </div>
+  <div class="role-buttons">
+  `;
+
+  PROP_DATA.roles.forEach((r, i) => {
+    const id = 'role-' + i;
+    const summary = getRoleCheckSummary(currentShow, id);
+    const cls = summary === 'ready' ? 'check-ready' : summary === 'mixed' ? 'check-mixed' : 'check-todo';
+    html += `<button class="role-btn ${cls}" onclick="selectCheckRole('${id}')">${r.role}</button>`;
+  });
+  html += '</div>';
+
+  if (currentShow === '리허설') {
+    html += `<div style="margin-bottom:12px;">
+      <button onclick="resetShowRole('${currentShow}', selectedCheckRole)" style="background:#ef4444; color:white; border:none; padding:6px 12px; border-radius:6px; cursor:pointer;" ${selectedCheckRole ? '' : 'disabled'}>${selectedCheckRole ? PROP_DATA.roles[parseInt(selectedCheckRole.split('-')[1])].role + ' 리셋' : '배역 선택 후 리셋'}</button>
+    </div>`;
+  }
+
+  if (selectedCheckRole) {
+    const roleIndex = parseInt(selectedCheckRole.split('-')[1]);
+    const roleName = PROP_DATA.roles[roleIndex].role;
+    const props = roleProps[selectedCheckRole] || [];
+
+    // 장면순 정렬
+    const sorted = [...props].sort((a, b) => {
+      const sa = SCENE_OPTIONS.indexOf(a.scene);
+      const sb = SCENE_OPTIONS.indexOf(b.scene);
+      return (sa === -1 ? 999 : sa) - (sb === -1 ? 999 : sb);
+    });
+
+    html += `<h3 style="margin:16px 0 8px;">${roleName} 소품 체크 (${currentShow})</h3>
+    <div class="timeline">
+    `;
+
+    let lastScene = null;
+    sorted.forEach(p => {
+      if (p.scene && p.scene !== lastScene) {
+        html += `<div style="font-weight:600; color:#3b82f6; margin:12px 0 6px;">${p.scene || '장면 미정'}</div>`;
+        lastScene = p.scene;
+      }
+      const st = getCheckStatus(currentShow, selectedCheckRole, p.name);
+      html += `<span class="prop-chip ${st}" onclick="toggleCheckProp('${currentShow}', '${selectedCheckRole}', '${p.name.replace(/'/g, "\\'")}')">${p.name}</span>`;
+    });
+
+    html += '</div>';
+  }
+
+  el.innerHTML = html;
+}
+
+function selectShow(show) {
+  currentShow = show;
+  selectedCheckRole = null;
+  renderCheck();
+}
+
+function selectCheckRole(roleId) {
+  selectedCheckRole = roleId;
+  renderCheck();
+}
+
+function toggleCheckProp(show, roleId, propName) {
+  const current = getCheckStatus(show, roleId, propName);
+  const next = current === 'ready' ? 'todo' : 'ready';
+  setCheckStatus(show, roleId, propName, next);
+  renderCheck();
+}
+
+async function resetShowRole(show, roleId) {
+  if (!roleId) return;
+  const props = roleProps[roleId] || [];
+  for (const p of props) {
+    setCheckStatus(show, roleId, p.name, 'todo');
+  }
+  renderCheck();
+}
+
 function cycleStatus(id) {
   const order = ['todo', 'ready', 'in', 'out'];
   const current = statuses[id] || 'todo';
@@ -520,6 +641,7 @@ async function saveStatus(id, status) {
 function renderAll() {
   renderRoles();
   renderScenes();
+  renderCheck();
 }
 
 // 탭 전환
@@ -548,6 +670,8 @@ async function init() {
     })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'prop_edits' }, payload => {
       if (payload.new) {
+        const key = `${payload.new.id}|${payload.new.field}`;
+        edits[key] = payload.new.content;
         if (payload.new.field === 'propsJson') {
           try { roleProps[payload.new.id] = JSON.parse(payload.new.content); } catch(e) {}
         }
@@ -556,6 +680,12 @@ async function init() {
         }
         if (payload.new.field === 'roleMemo') {
           roleMemos[payload.new.id] = payload.new.content;
+        }
+        if (payload.new.id === 'check') {
+          const parts = payload.new.field.split('|');
+          if (parts.length >= 3) {
+            checkStatuses[payload.new.field] = payload.new.content;
+          }
         }
       }
       renderAll();
