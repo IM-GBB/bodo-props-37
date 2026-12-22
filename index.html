@@ -111,9 +111,9 @@
   th:first-child, td:first-child {
     position: sticky;
     left: 0;
-    z-index: 2;
+    z-index: 3;
     background: #f1f5f9;
-    box-shadow: 2px 0 4px rgba(0,0,0,0.06);
+    box-shadow: 2px 0 4px rgba(0,0,0,0.08);
   }
   td:first-child {
     background: #ffffff;
@@ -306,7 +306,20 @@
       font-size: 0.75rem;
     }
     table { min-width: 480px; border-radius: 8px; }
-    td:first-child, th:first-child { min-width: 60px; }
+    th:first-child, td:first-child {
+      position: sticky;
+      left: 0;
+      z-index: 5;
+      background: #f1f5f9;
+      box-shadow: 2px 0 4px rgba(0,0,0,0.1);
+      min-width: 60px;
+    }
+    td:first-child {
+      background: #ffffff;
+    }
+    tr:hover td:first-child {
+      background: #f8fafc;
+    }
     td:nth-child(2) { max-width: 160px; min-width: 120px; }
     .status { padding: 3px 6px; font-size: 0.7rem; min-width: 50px; }
     .role-btn { padding: 8px 12px; font-size: 0.85rem; min-width: 64px; }
