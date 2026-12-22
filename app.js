@@ -83,7 +83,6 @@ async function loadEdits() {
   edits = {};
   (data || []).forEach(row => { edits[`${row.id}|${row.field}`] = row.content; });
 
-  // 원본 데이터로 초기화 + 관련 장면 전부 비움
   PROP_DATA.roles.forEach((r, i) => {
     const id = 'role-' + i;
     roleProps[id] = (r.props || '').split(',').map(p => ({
@@ -136,6 +135,30 @@ function showMemoPopup(text) {
     </div>
   `;
   document.body.appendChild(overlay);
+}
+
+function openJointPopup(field, idx, currentValue, callback) {
+  const selected = (currentValue || '').split(',').map(s => s.trim()).filter(Boolean);
+  let html = `<div class="modal-overlay" id="joint-popup" style="z-index:1001;">
+    <div class="modal" style="max-width:400px;">
+      <h3>${field === 'inn' ? '반입' : '회수'} 공동 담당 선택</h3>
+      <div style="display:flex; flex-wrap:wrap; gap:12px; margin:12px 0;">
+        ${ROLE_NAMES.map(rn => `<label><input type="checkbox" value="${rn}" ${selected.includes(rn)?'checked':''}> ${rn}</label>`).join('')}
+      </div>
+      <div style="text-align:right;">
+        <button onclick="confirmJoint('${field}', ${idx})" style="background:#3b82f6; color:white;">확인</button>
+        <button onclick="document.getElementById('joint-popup').remove()" style="background:#94a3b8; color:white;">취소</button>
+      </div>
+    </div>
+  </div>`;
+  document.body.insertAdjacentHTML('beforeend', html);
+
+  window.confirmJoint = (f, i) => {
+    const checks = document.querySelectorAll('#joint-popup input:checked');
+    const values = Array.from(checks).map(cb => cb.value).join(', ');
+    callback(values);
+    document.getElementById('joint-popup').remove();
+  };
 }
 
 function renderRoles() {
@@ -191,29 +214,30 @@ function openRoleModal(roleId) {
   `;
 
   props.forEach((p, idx) => {
-    const innSelected = (p.innRole || '').split(',').map(s => s.trim()).filter(Boolean);
-    const outSelected = (p.outRole || '').split(',').map(s => s.trim()).filter(Boolean);
+    const isInnJoint = (p.innRole || '').includes(',');
+    const isOutJoint = (p.outRole || '').includes(',');
 
     modalHtml += `
-      <div style="margin-bottom:16px; padding:10px; background:#f8fafc; border-radius:6px;">
+      <div style="margin-bottom:12px; padding:8px; background:#f8fafc; border-radius:6px;">
         <input placeholder="소품명" value="${p.name}" data-idx="${idx}" data-field="name">
         <select data-idx="${idx}" data-field="scene">
           <option value="">장면 선택</option>
           ${SCENE_OPTIONS.map(s => `<option ${p.scene===s?'selected':''}>${s}</option>`).join('')}
         </select>
-
-        <div style="margin:8px 0 4px; font-size:0.85rem; color:#475569;">반입 담당 (여러 명 선택 가능)</div>
-        <div style="display:flex; flex-wrap:wrap; gap:8px;">
-          ${ROLE_NAMES.map(rn => `<label style="font-size:0.85rem;"><input type="checkbox" data-idx="${idx}" data-field="innRole" value="${rn}" ${innSelected.includes(rn)?'checked':''}> ${rn}</label>`).join('')}
+        <div style="display:flex; gap:8px; margin-top:4px;">
+          <select data-idx="${idx}" data-field="innRole" style="flex:1;" onchange="if(this.value==='공동') openJointPopup('inn', ${idx}, '${(p.innRole||'').replace(/'/g,"\\'")}', v => this.setAttribute('data-joint', v))">
+            <option value="">반입 담당</option>
+            <option value="공동" ${isInnJoint?'selected':''}>공동</option>
+            ${ROLE_NAMES.map(rn => `<option ${!isInnJoint && p.innRole===rn?'selected':''}>${rn}</option>`).join('')}
+          </select>
+          <select data-idx="${idx}" data-field="outRole" style="flex:1;" onchange="if(this.value==='공동') openJointPopup('out', ${idx}, '${(p.outRole||'').replace(/'/g,"\\'")}', v => this.setAttribute('data-joint', v))">
+            <option value="">회수 담당</option>
+            <option value="회수 없음" ${p.outRole==='회수 없음'?'selected':''}>회수 없음</option>
+            <option value="공동" ${isOutJoint?'selected':''}>공동</option>
+            ${ROLE_NAMES.map(rn => `<option ${!isOutJoint && p.outRole===rn?'selected':''}>${rn}</option>`).join('')}
+          </select>
         </div>
-
-        <div style="margin:8px 0 4px; font-size:0.85rem; color:#475569;">회수 담당 (여러 명 선택 가능)</div>
-        <div style="display:flex; flex-wrap:wrap; gap:8px;">
-          <label style="font-size:0.85rem;"><input type="checkbox" data-idx="${idx}" data-field="outRole" value="회수 없음" ${outSelected.includes('회수 없음')?'checked':''}> 회수 없음</label>
-          ${ROLE_NAMES.map(rn => `<label style="font-size:0.85rem;"><input type="checkbox" data-idx="${idx}" data-field="outRole" value="${rn}" ${outSelected.includes(rn)?'checked':''}> ${rn}</label>`).join('')}
-        </div>
-
-        <select data-idx="${idx}" data-field="status" style="margin-top:8px;">
+        <select data-idx="${idx}" data-field="status" style="margin-top:4px;">
           <option value="todo" ${p.status==='todo'?'selected':''}>대기</option>
           <option value="ready" ${p.status==='ready'?'selected':''}>확인</option>
           <option value="editing" ${p.status==='editing'?'selected':''}>수정중</option>
@@ -273,16 +297,18 @@ async function saveRoleFromModal(roleId) {
   const newProps = [];
   const propDivs = modal.querySelectorAll('#modal-props > div');
 
-  propDivs.forEach((div, idx) => {
+  propDivs.forEach((div) => {
     const name = div.querySelector('[data-field="name"]')?.value || '';
     const scene = div.querySelector('[data-field="scene"]')?.value || '';
     const status = div.querySelector('[data-field="status"]')?.value || 'todo';
 
-    const innChecks = div.querySelectorAll('input[data-field="innRole"]:checked');
-    const innRole = Array.from(innChecks).map(cb => cb.value).join(', ');
+    const innSelect = div.querySelector('[data-field="innRole"]');
+    let innRole = innSelect?.value || '';
+    if (innRole === '공동') innRole = innSelect.getAttribute('data-joint') || '';
 
-    const outChecks = div.querySelectorAll('input[data-field="outRole"]:checked');
-    const outRole = Array.from(outChecks).map(cb => cb.value).join(', ');
+    const outSelect = div.querySelector('[data-field="outRole"]');
+    let outRole = outSelect?.value || '';
+    if (outRole === '공동') outRole = outSelect.getAttribute('data-joint') || '';
 
     if (name.trim()) {
       newProps.push({ name: name.trim(), scene, innRole, outRole, status });
