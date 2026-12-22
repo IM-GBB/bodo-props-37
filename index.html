@@ -6,15 +6,17 @@
 <title>보도지침 · 소품 관리 (37기)</title>
 <style>
   :root {
-    --bg: #0f1419;
-    --card: #1a2332;
+    --bg: #f8fafc;
+    --card: #ffffff;
     --accent: #3b82f6;
     --accent-hover: #2563eb;
-    --text: #e2e8f0;
-    --muted: #94a3b8;
-    --green: #10b981;
-    --yellow: #f59e0b;
-    --border: #334155;
+    --text: #1e293b;
+    --muted: #64748b;
+    --green: #059669;
+    --yellow: #d97706;
+    --border: #e2e8f0;
+    --header-bg: #ffffff;
+    --nav-bg: #f1f5f9;
   }
   * { box-sizing: border-box; }
   body {
@@ -25,14 +27,15 @@
     line-height: 1.5;
   }
   header {
-    background: #111827;
+    background: var(--header-bg);
     border-bottom: 1px solid var(--border);
     padding: 16px 20px;
     position: sticky;
     top: 0;
     z-index: 100;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
   }
-  header h1 { margin: 0; font-size: 1.4rem; }
+  header h1 { margin: 0; font-size: 1.4rem; color: #0f172a; }
   header p { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; }
   .meta {
     display: flex;
@@ -42,7 +45,7 @@
     font-size: 0.85rem;
   }
   .meta input {
-    background: var(--card);
+    background: #ffffff;
     border: 1px solid var(--border);
     color: var(--text);
     padding: 6px 10px;
@@ -53,7 +56,7 @@
     display: flex;
     gap: 8px;
     padding: 12px 20px;
-    background: #111827;
+    background: var(--nav-bg);
     border-bottom: 1px solid var(--border);
     overflow-x: auto;
     position: sticky;
@@ -61,7 +64,7 @@
     z-index: 99;
   }
   nav button {
-    background: transparent;
+    background: #ffffff;
     border: 1px solid var(--border);
     color: var(--text);
     padding: 8px 16px;
@@ -73,6 +76,7 @@
   nav button.active {
     background: var(--accent);
     border-color: var(--accent);
+    color: white;
   }
   main { padding: 20px; max-width: 1200px; margin: 0 auto; }
   .section { display: none; }
@@ -84,6 +88,7 @@
     border-radius: 12px;
     overflow: hidden;
     margin-bottom: 24px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
   }
   th, td {
     padding: 12px 14px;
@@ -92,12 +97,12 @@
     vertical-align: top;
   }
   th {
-    background: #1e293b;
+    background: #f1f5f9;
     font-weight: 600;
     font-size: 0.85rem;
-    color: var(--muted);
+    color: #475569;
   }
-  tr:hover { background: rgba(59,130,246,0.05); }
+  tr:hover { background: #f8fafc; }
   .status {
     padding: 4px 8px;
     border-radius: 6px;
@@ -106,11 +111,12 @@
     display: inline-block;
     min-width: 70px;
     text-align: center;
+    font-weight: 500;
   }
-  .status.ready { background: #065f46; color: #6ee7b7; }
-  .status.in { background: #1e3a8a; color: #93c5fd; }
-  .status.out { background: #7c2d12; color: #fdba74; }
-  .status.todo { background: #374151; color: #d1d5db; }
+  .status.ready { background: #d1fae5; color: #065f46; }
+  .status.in { background: #dbeafe; color: #1e40af; }
+  .status.out { background: #ffedd5; color: #9a3412; }
+  .status.todo { background: #f1f5f9; color: #475569; }
   .editable {
     min-height: 1.2em;
     outline: none;
@@ -118,17 +124,17 @@
     border-radius: 4px;
   }
   .editable:focus {
-    background: rgba(59,130,246,0.15);
+    background: #eff6ff;
     box-shadow: 0 0 0 1px var(--accent);
   }
-  .card {
-    background: var(--card);
-    border-radius: 12px;
-    padding: 16px;
-    margin-bottom: 16px;
+  select.scene-select {
+    background: white;
     border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 0.85rem;
+    max-width: 200px;
   }
-  .card h3 { margin: 0 0 8px; font-size: 1.1rem; }
   footer {
     text-align: center;
     padding: 20px;
@@ -136,6 +142,7 @@
     font-size: 0.8rem;
     border-top: 1px solid var(--border);
     margin-top: 40px;
+    background: white;
   }
   @media (max-width: 768px) {
     th, td { padding: 8px 10px; font-size: 0.85rem; }
@@ -146,7 +153,7 @@
 <body>
 <header>
   <h1>보도지침 · 소품 관리</h1>
-  <p>극단ON 37기 · 리허설 / 공연용 · 실시간 공유 (Supabase)</p>
+  <p>극단ON 37기 · 리허설 / 공연용 · 실시간 공유</p>
   <div class="meta">
     <label>공연일 <input id="showDate" placeholder="예: 1/9"></label>
     <label>회차 <input id="showRound" placeholder="예: 1회"></label>
@@ -157,22 +164,16 @@
 <nav>
   <button class="active" data-tab="roles">배역별 소품</button>
   <button data-tab="scenes">장면별 인아웃</button>
-  <button data-tab="master">소품 마스터</button>
-  <button data-tab="post">종연 후</button>
-  <button data-tab="memo">리허설 메모</button>
 </nav>
 
 <main>
   <div id="roles" class="section active"></div>
   <div id="scenes" class="section"></div>
-  <div id="master" class="section"></div>
-  <div id="post" class="section"></div>
-  <div id="memo" class="section"></div>
 </main>
 
 <footer>
   보도지침 37기 소품 관리 · 팀원 누구나 보고 수정할 수 있습니다.<br>
-  상태와 텍스트 수정은 실시간으로 모두에게 공유됩니다. (쉘파에 연결됨)
+  배역별 소품에서 장면을 선택하면 장면별 인아웃에 자동 반영됩니다.
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
