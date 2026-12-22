@@ -111,14 +111,15 @@
   .status.in { background: #1e3a8a; color: #93c5fd; }
   .status.out { background: #7c2d12; color: #fdba74; }
   .status.todo { background: #374151; color: #d1d5db; }
-  .note-input {
-    width: 100%;
-    background: transparent;
-    border: 1px dashed var(--border);
-    color: var(--text);
-    padding: 6px;
+  .editable {
+    min-height: 1.2em;
+    outline: none;
+    padding: 2px 4px;
     border-radius: 4px;
-    font-size: 0.85rem;
+  }
+  .editable:focus {
+    background: rgba(59,130,246,0.15);
+    box-shadow: 0 0 0 1px var(--accent);
   }
   .card {
     background: var(--card);
@@ -145,7 +146,7 @@
 <body>
 <header>
   <h1>보도지침 · 소품 관리</h1>
-  <p>극단ON 37기 · 리허설 / 공연용 · 실시간 공유</p>
+  <p>극단ON 37기 · 리허설 / 공연용 · 실시간 공유 (Supabase)</p>
   <div class="meta">
     <label>공연일 <input id="showDate" placeholder="예: 1/9"></label>
     <label>회차 <input id="showRound" placeholder="예: 1회"></label>
@@ -170,10 +171,11 @@
 </main>
 
 <footer>
-  보도지침 37기 소품 관리 · 팀원 누구나 보고 상태를 업데이트할 수 있습니다.<br>
-  상태는 이 기기에 저장됩니다. 공유가 필요하면 스크린샷이나 메모를 활용하세요.
+  보도지침 37기 소품 관리 · 팀원 누구나 보고 수정할 수 있습니다.<br>
+  상태와 텍스트 수정은 실시간으로 모두에게 공유됩니다. (쉘파에 연결됨)
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="data.js"></script>
 <script src="app.js"></script>
 </body>
