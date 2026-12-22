@@ -83,12 +83,12 @@ async function loadEdits() {
   edits = {};
   (data || []).forEach(row => { edits[`${row.id}|${row.field}`] = row.content; });
 
-  // 원본 데이터로 다시 초기화
+  // 원본 데이터로 초기화 + 관련 장면 전부 비움 (대본 기준 첫 등장만 나중 설정)
   PROP_DATA.roles.forEach((r, i) => {
     const id = 'role-' + i;
     roleProps[id] = (r.props || '').split(',').map(p => ({
       name: p.trim(),
-      scene: r.scenes || '',
+      scene: '', // 관련 장면 초기화
       status: 'todo',
       innRole: '',
       outRole: ''
