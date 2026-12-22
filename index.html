@@ -280,13 +280,24 @@
   .guide-content ul { margin: 6px 0; padding-left: 18px; }
   .guide-content li { margin-bottom: 4px; }
   @media (max-width: 768px) {
-    header { padding: 12px 16px; }
-    header h1 { font-size: 1.2rem; }
-    main { padding: 12px; }
-    nav { padding: 8px 12px; top: 68px; }
-    th, td { padding: 8px 8px; font-size: 0.8rem; }
-    table { min-width: 600px; }
-    td:nth-child(2) { max-width: 220px; }
+    header { padding: 10px 12px; }
+    header h1 { font-size: 1.15rem; }
+    header p { font-size: 0.8rem; }
+    .guide-btn { padding: 6px 10px; font-size: 0.8rem; }
+    main { padding: 8px; }
+    nav { padding: 6px 8px; top: 60px; gap: 6px; }
+    nav button { padding: 6px 12px; font-size: 0.8rem; }
+    th, td {
+      padding: 6px 6px;
+      font-size: 0.75rem;
+    }
+    table { min-width: 480px; border-radius: 8px; }
+    td:first-child, th:first-child { min-width: 60px; }
+    td:nth-child(2) { max-width: 160px; min-width: 120px; }
+    .status { padding: 3px 6px; font-size: 0.7rem; min-width: 50px; }
+    .role-btn { padding: 8px 12px; font-size: 0.85rem; min-width: 64px; }
+    .prop-chip { padding: 4px 8px; font-size: 0.8rem; margin: 2px 4px 2px 0; }
+    .timeline { margin-left: 12px; padding-left: 12px; }
   }
 </style>
 </head>
