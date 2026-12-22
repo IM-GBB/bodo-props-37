@@ -339,42 +339,105 @@
   .guide-content ul { margin: 6px 0; padding-left: 18px; }
   .guide-content li { margin-bottom: 4px; }
   @media (max-width: 768px) {
-    header { padding: 10px 12px; }
-    header h1 { font-size: 1.15rem; }
-    header p { font-size: 0.8rem; }
-    .guide-btn { padding: 6px 10px; font-size: 0.8rem; }
-    .site-selector { padding: 8px 12px; }
-    .site-selector a { padding: 6px 12px; font-size: 0.8rem; }
-    main { padding: 8px; }
-    nav { padding: 6px 8px; gap: 6px; }
-    nav button { padding: 6px 12px; font-size: 0.8rem; }
+    body { background: #f8fafc; }
+    .sticky-top { border-bottom: none; }
+    header {
+      padding: 14px 16px 8px;
+      border-bottom: none;
+    }
+    header h1 { font-size: 1.1rem; font-weight: 600; }
+    header p { font-size: 0.75rem; margin-top: 2px; }
+    .guide-btn {
+      padding: 6px 12px;
+      font-size: 0.75rem;
+      border-radius: 999px;
+    }
+    .site-selector {
+      padding: 6px 16px 10px;
+      gap: 6px;
+      border-bottom: none;
+    }
+    .site-selector a {
+      padding: 5px 10px;
+      font-size: 0.75rem;
+      border-radius: 999px;
+    }
+    nav {
+      padding: 0 16px 12px;
+      gap: 4px;
+      background: transparent;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    nav button {
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: #64748b;
+    }
+    nav button.active {
+      background: #eff6ff;
+      color: #2563eb;
+      border: none;
+    }
+    main { padding: 12px 12px 20px; }
+    .table-wrapper {
+      border-radius: 12px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    }
     th, td {
-      padding: 6px 6px;
+      padding: 10px 8px;
       font-size: 0.75rem;
     }
-    table { min-width: 480px; border-radius: 8px; }
+    table { min-width: 500px; border-radius: 12px; }
     table th:first-child,
     table td:first-child {
       position: sticky !important;
       left: 0 !important;
       z-index: 20 !important;
-      background: #f1f5f9 !important;
-      box-shadow: 2px 0 6px rgba(0,0,0,0.15) !important;
-      min-width: 56px !important;
+      background: #f8fafc !important;
+      box-shadow: 1px 0 4px rgba(0,0,0,0.06) !important;
+      min-width: 48px !important;
+      font-size: 0.72rem;
     }
     table td:first-child {
       background: #ffffff !important;
     }
-    table tr:hover td:first-child {
-      background: #f8fafc !important;
+    td:nth-child(2) { max-width: 140px; min-width: 100px; }
+    .status {
+      padding: 3px 6px;
+      font-size: 0.68rem;
+      min-width: 44px;
+      border-radius: 999px;
     }
-    td:nth-child(2) { max-width: 160px; min-width: 120px; }
-    .status { padding: 3px 6px; font-size: 0.7rem; min-width: 50px; }
-    .status.todo, .status.check-todo { background: #e2e8f0; color: #475569; }
-    .role-btn { padding: 8px 12px; font-size: 0.85rem; min-width: 64px; }
-    .prop-chip { padding: 4px 8px; font-size: 0.8rem; margin: 2px 4px 2px 0; }
-    .prop-chip.todo { background: #e2e8f0; color: #475569; }
-    .timeline { margin-left: 12px; padding-left: 12px; }
+    .status.todo, .status.check-todo { background: #f1f5f9; color: #475569; }
+    .role-buttons { gap: 6px; }
+    .role-btn {
+      padding: 8px 10px;
+      font-size: 0.78rem;
+      min-width: 56px;
+      border-radius: 10px;
+    }
+    .show-selector { gap: 6px; }
+    .show-selector button {
+      padding: 6px 10px;
+      font-size: 0.75rem;
+      border-radius: 999px;
+    }
+    .prop-chip {
+      padding: 4px 8px;
+      font-size: 0.75rem;
+      margin: 2px 3px 2px 0;
+      border-radius: 999px;
+    }
+    .prop-chip.todo { background: #f1f5f9; color: #475569; }
+    .timeline { margin-left: 8px; padding-left: 12px; }
+    .modal {
+      border-radius: 16px;
+      padding: 16px;
+    }
+    footer { padding: 16px; font-size: 0.75rem; }
   }
 </style>
 </head>
