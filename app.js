@@ -331,32 +331,38 @@ function renderScenes() {
   const el = document.getElementById('scenes');
   let html = '<div class="table-wrapper"><table><thead><tr><th>장면</th><th>소품</th><th>IN 반입</th><th>OUT 회수</th><th>상태</th></tr></thead><tbody>';
 
-  PROP_DATA.scenes.forEach((s, i) => {
-    const id = 'scene-' + i;
-    const st = statuses[id] || 'todo';
-    html += `<tr>
-      <td>${s.scene || ''}</td>
-      <td>${s.prop}</td>
-      <td>${s.inn}</td>
-      <td>${s.out}</td>
-      <td><span class="status ${statusClass(st)}" onclick="cycleStatus('${id}')">${statusLabel(st)}</span></td>
-    </tr>`;
-  });
+  // 고정 순서로 장면별 소품 표시 (배역 연동된 것만)
+  SCENE_OPTIONS.forEach(sceneName => {
+    const propsForScene = [];
+    Object.values(roleProps).forEach(props => {
+      props.forEach(p => {
+        if (p.scene === sceneName && p.name) {
+          propsForScene.push(p);
+        }
+      });
+    });
 
-  Object.entries(roleProps).forEach(([roleId, props]) => {
-    props.forEach(p => {
-      if (p.scene && p.name && SCENE_OPTIONS.includes(p.scene)) {
+    if (propsForScene.length > 0) {
+      propsForScene.forEach((p, idx) => {
         const inn = p.innRole || '-';
         const out = p.outRole || '-';
-        html += `<tr style="background:#f0fdf4;">
-          <td>${p.scene}</td>
-          <td>${p.name} <span style="color:#64748b;font-size:0.8rem;">(배역)</span></td>
+        html += `<tr>
+          <td>${idx === 0 ? sceneName : ''}</td>
+          <td>${p.name}</td>
           <td>${inn}</td>
           <td>${out}</td>
           <td><span class="status ${statusClass(p.status)}">${statusLabel(p.status)}</span></td>
         </tr>`;
-      }
-    });
+      });
+    } else {
+      html += `<tr>
+        <td>${sceneName}</td>
+        <td style="color:#94a3b8;">-</td>
+        <td>-</td>
+        <td>-</td>
+        <td>-</td>
+      </tr>`;
+    }
   });
 
   html += '</tbody></table></div>';
