@@ -9,6 +9,7 @@ let roleProps = {}; // roleId -> [{name, scene, status, innRole, outRole}]
 let finalEditors = {};
 let roleMemos = {};
 let currentSceneToast = null;
+let pendingFinalEditor = {}; // roleId -> name (temporary until save)
 
 const SCENE_OPTIONS = [
   "01 기자회견", "02 재판 직전", "03 법정", "04 연극반", "05 법정",
@@ -229,6 +230,8 @@ function openRoleModal(roleId) {
   const props = roleProps[roleId] || [];
   const doubles = DOUBLE_CAST[roleName] || [];
   const currentMemo = roleMemos[roleId] || '';
+  const currentFinal = finalEditors[roleId] || '';
+  pendingFinalEditor[roleId] = currentFinal;
 
   let modalHtml = `
     <div class="modal-overlay" onclick="if(event.target.classList.contains('modal-overlay')) closeModal()">
@@ -276,17 +279,19 @@ function openRoleModal(roleId) {
         <div><strong>메모</strong></div>
         <textarea id="role-memo-input" placeholder="이 배역 전체 메모 (선택)" style="width:100%; min-height:80px; padding:8px; border:1px solid #e2e8f0; border-radius:6px; margin-bottom:12px;">${currentMemo}</textarea>
         <div><strong>최종 수정자</strong></div>
+        <div id="final-editor-buttons" style="margin-top:8px;">
   `;
 
   if (doubles.length) {
     doubles.forEach(name => {
-      modalHtml += `<button onclick="setFinalEditor('${roleId}', '${name}')" style="background:#e2e8f0; color:#1e293b; margin:4px 4px 0 0;">${name}</button>`;
+      const isSelected = currentFinal === name;
+      modalHtml += `<button type="button" data-name="${name}" onclick="selectFinalEditorTemp('${roleId}', '${name}', this)" style="background:${isSelected ? '#3b82f6' : '#e2e8f0'}; color:${isSelected ? 'white' : '#1e293b'}; margin:4px 4px 0 0; padding:6px 12px; border:none; border-radius:6px; cursor:pointer;">${name}</button>`;
     });
   } else {
     modalHtml += `<div style="color:#64748b; font-size:0.85rem;">더블 캐스트 아님</div>`;
   }
 
-  modalHtml += `
+  modalHtml += `</div>
         <div style="margin-top:16px;">
           <button onclick="saveRoleFromModal('${roleId}')" style="background:#3b82f6; color:white;">저장</button>
           <button onclick="closeModal()" style="background:#94a3b8; color:white;">취소</button>
@@ -304,7 +309,6 @@ function openRoleModal(roleId) {
       const target = e.target;
       if (target.tagName === 'SELECT' && (target.dataset.field === 'innRole' || target.dataset.field === 'outRole')) {
         if (target.value === '공동') {
-          // 드롭다운을 열 때 값을 잠시 비워 다시 선택이 change를 발생시키도록
           target.dataset.prev = target.value;
           target.value = '';
         }
@@ -323,7 +327,6 @@ function openRoleModal(roleId) {
       }
     });
 
-    // 드롭다운을 닫을 때 값이 비어 있으면 복원
     modal.addEventListener('blur', function(e) {
       const target = e.target;
       if (target.tagName === 'SELECT' && target.dataset.prev && !target.value) {
@@ -334,6 +337,20 @@ function openRoleModal(roleId) {
   }
 }
 
+function selectFinalEditorTemp(roleId, name, btn) {
+  pendingFinalEditor[roleId] = name;
+  // 버튼 색 업데이트
+  const container = document.getElementById('final-editor-buttons');
+  if (container) {
+    container.querySelectorAll('button').forEach(b => {
+      b.style.background = '#e2e8f0';
+      b.style.color = '#1e293b';
+    });
+    btn.style.background = '#3b82f6';
+    btn.style.color = 'white';
+  }
+}
+
 function closeModal() {
   document.getElementById('modal-container').innerHTML = '';
 }
@@ -341,13 +358,6 @@ function closeModal() {
 function addPropInModal(roleId) {
   if (!roleProps[roleId]) roleProps[roleId] = [];
   roleProps[roleId].push({ name: '', scene: '', status: 'todo', innRole: '', outRole: '' });
-  openRoleModal(roleId);
-}
-
-function setFinalEditor(roleId, name) {
-  finalEditors[roleId] = name;
-  saveEdit(roleId, 'finalEditor', name);
-  closeModal();
   openRoleModal(roleId);
 }
 
@@ -380,6 +390,13 @@ async function saveRoleFromModal(roleId) {
   const memoInput = document.getElementById('role-memo-input');
   const memo = memoInput ? memoInput.value.trim() : '';
   roleMemos[roleId] = memo;
+
+  // 최종 수정자는 저장 시에만 적용
+  const finalName = pendingFinalEditor[roleId] || '';
+  if (finalName) {
+    finalEditors[roleId] = finalName;
+    await saveEdit(roleId, 'finalEditor', finalName);
+  }
 
   await saveEdit(roleId, 'propsJson', JSON.stringify(newProps));
   await saveEdit(roleId, 'roleMemo', memo);
