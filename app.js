@@ -101,7 +101,6 @@ async function loadEdits() {
     // 장면 자동 매핑 (첫 등장)
     const sceneList = (r.scenes || '').split(',').map(s => s.trim()).filter(Boolean);
     roleProps[id] = roleProps[id].map((p, idx) => {
-      // 간단히 순서대로 장면 할당 (정확히는 수동 조정 가능)
       const scene = sceneList[idx] || '';
       return {
         name: p.name || '',
@@ -245,9 +244,10 @@ function openRoleModal(roleId) {
     const isOutJoint = (p.outRole || '').includes(',');
 
     modalHtml += `
-      <div style="margin-bottom:12px; padding:8px; background:#f8fafc; border-radius:6px;">
-        <input placeholder="소품명" value="${p.name}" data-idx="${idx}" data-field="name">
-        <select data-idx="${idx}" data-field="scene">
+      <div style="margin-bottom:12px; padding:8px; background:#f8fafc; border-radius:6px; position:relative;">
+        <input placeholder="소품명" value="${p.name}" data-idx="${idx}" data-field="name" style="width:calc(100% - 60px);">
+        <button onclick="deleteProp(this)" style="position:absolute; top:8px; right:8px; background:#ef4444; color:white; border:none; padding:4px 8px; border-radius:4px; cursor:pointer; font-size:0.75rem;">삭제</button>
+        <select data-idx="${idx}" data-field="scene" style="margin-top:6px; width:100%;">
           <option value="">장면 선택</option>
           ${SCENE_OPTIONS.map(s => `<option ${p.scene===s?'selected':''}>${s}</option>`).join('')}
         </select>
@@ -264,7 +264,7 @@ function openRoleModal(roleId) {
             ${ROLE_NAMES.map(rn => `<option ${!isOutJoint && p.outRole===rn?'selected':''}>${rn}</option>`).join('')}
           </select>
         </div>
-        <select data-idx="${idx}" data-field="status" style="margin-top:4px;">
+        <select data-idx="${idx}" data-field="status" style="margin-top:4px; width:100%;">
           <option value="todo" ${p.status==='todo'?'selected':''}>대기</option>
           <option value="ready" ${p.status==='ready'?'selected':''}>확인</option>
           <option value="editing" ${p.status==='editing'?'selected':''}>수정중</option>
@@ -336,6 +336,11 @@ function openRoleModal(roleId) {
   }
 }
 
+function deleteProp(btn) {
+  const propDiv = btn.closest('div');
+  if (propDiv) propDiv.remove();
+}
+
 function selectFinalEditorTemp(roleId, name, btn) {
   const current = pendingFinalEditor[roleId] || '';
   if (current === name) {
@@ -366,9 +371,10 @@ function addPropInModal(roleId) {
 
   const idx = propsContainer.children.length;
   const newPropHtml = `
-    <div style="margin-bottom:12px; padding:8px; background:#f8fafc; border-radius:6px;">
-      <input placeholder="소품명" value="" data-idx="${idx}" data-field="name">
-      <select data-idx="${idx}" data-field="scene">
+    <div style="margin-bottom:12px; padding:8px; background:#f8fafc; border-radius:6px; position:relative;">
+      <input placeholder="소품명" value="" data-idx="${idx}" data-field="name" style="width:calc(100% - 60px);">
+      <button onclick="deleteProp(this)" style="position:absolute; top:8px; right:8px; background:#ef4444; color:white; border:none; padding:4px 8px; border-radius:4px; cursor:pointer; font-size:0.75rem;">삭제</button>
+      <select data-idx="${idx}" data-field="scene" style="margin-top:6px; width:100%;">
         <option value="">장면 선택</option>
         ${SCENE_OPTIONS.map(s => `<option>${s}</option>`).join('')}
       </select>
@@ -385,7 +391,7 @@ function addPropInModal(roleId) {
           ${ROLE_NAMES.map(rn => `<option>${rn}</option>`).join('')}
         </select>
       </div>
-      <select data-idx="${idx}" data-field="status" style="margin-top:4px;">
+      <select data-idx="${idx}" data-field="status" style="margin-top:4px; width:100%;">
         <option value="todo">대기</option>
         <option value="ready">확인</option>
         <option value="editing">수정중</option>
