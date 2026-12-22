@@ -51,6 +51,30 @@
     font-size: 0.85rem;
     white-space: nowrap;
   }
+  .site-selector {
+    display: flex;
+    gap: 8px;
+    padding: 10px 20px;
+    background: #ffffff;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .site-selector a {
+    display: inline-block;
+    padding: 8px 16px;
+    border-radius: 20px;
+    text-decoration: none;
+    font-size: 0.9rem;
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    color: var(--text);
+  }
+  .site-selector a.current {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+  }
   nav {
     display: flex;
     gap: 8px;
@@ -59,7 +83,7 @@
     border-bottom: 1px solid var(--border);
     overflow-x: auto;
     position: sticky;
-    top: 70px;
+    top: 110px;
     z-index: 99;
   }
   nav button {
@@ -299,8 +323,10 @@
     header h1 { font-size: 1.15rem; }
     header p { font-size: 0.8rem; }
     .guide-btn { padding: 6px 10px; font-size: 0.8rem; }
+    .site-selector { padding: 8px 12px; }
+    .site-selector a { padding: 6px 12px; font-size: 0.8rem; }
     main { padding: 8px; }
-    nav { padding: 6px 8px; top: 60px; gap: 6px; }
+    nav { padding: 6px 8px; top: 100px; gap: 6px; }
     nav button { padding: 6px 12px; font-size: 0.8rem; }
     th, td {
       padding: 6px 6px;
@@ -340,6 +366,11 @@
   </div>
   <button class="guide-btn" onclick="openGuide()">이용 안내</button>
 </header>
+
+<div class="site-selector">
+  <a href="https://bodo-rehearsal-26.grandmixer513.chatgpt.site/?crew=hydZWWhqOcpm5ovjl8OZuw" target="_blank">리허설 관리</a>
+  <a href="https://bdjc-on37.vercel.app" class="current">소품 관리 (현재)</a>
+</div>
 
 <nav>
   <button class="active" data-tab="roles">배역별 소품</button>
