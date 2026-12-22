@@ -355,12 +355,6 @@ document.querySelectorAll('nav button').forEach(btn => {
   });
 });
 
-['showDate', 'showRound', 'propManager'].forEach(id => {
-  const el = document.getElementById(id);
-  el.value = localStorage.getItem(id) || '';
-  el.addEventListener('input', () => localStorage.setItem(id, el.value));
-});
-
 async function init() {
   try {
     await Promise.all([loadStatuses(), loadEdits()]);
