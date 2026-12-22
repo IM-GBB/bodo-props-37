@@ -140,13 +140,13 @@ function showMemoPopup(text) {
 function openJointPopup(field, idx, currentValue, callback) {
   const selected = (currentValue || '').split(',').map(s => s.trim()).filter(Boolean);
   let html = `<div class="modal-overlay" id="joint-popup" style="z-index:1001;">
-    <div class="modal" style="max-width:400px;">
+    <div class="modal" style="max-width:400px; text-align:center;">
       <h3>${field === 'inn' ? '반입' : '회수'} 공동 담당 선택</h3>
-      <div style="display:flex; flex-wrap:wrap; gap:12px; margin:12px 0;">
-        ${ROLE_NAMES.map(rn => `<label><input type="checkbox" value="${rn}" ${selected.includes(rn)?'checked':''}> ${rn}</label>`).join('')}
+      <div style="display:flex; flex-wrap:wrap; gap:16px; margin:16px 0; justify-content:center;">
+        ${ROLE_NAMES.map(rn => `<label style="display:flex; align-items:center; gap:4px;"><input type="checkbox" value="${rn}" ${selected.includes(rn)?'checked':''}> ${rn}</label>`).join('')}
       </div>
-      <div style="text-align:right;">
-        <button onclick="confirmJoint('${field}', ${idx})" style="background:#3b82f6; color:white;">확인</button>
+      <div style="text-align:center;">
+        <button onclick="confirmJoint('${field}', ${idx})" style="background:#3b82f6; color:white; margin-right:8px;">확인</button>
         <button onclick="document.getElementById('joint-popup').remove()" style="background:#94a3b8; color:white;">취소</button>
       </div>
     </div>
@@ -186,7 +186,6 @@ function renderRoles() {
           }).join(', ')
         : '';
       const namePart = numsHtml ? `${p.name} (${numsHtml})` : p.name;
-      // 소품 이름 자체를 상태 색 박스 안에 넣기
       return `<span class="status ${statusClass(p.status)}" style="margin:2px 4px 2px 0; display:inline-block;">${namePart}</span>`;
     }).join(' ') || '-';
 
@@ -234,12 +233,12 @@ function openRoleModal(roleId) {
           ${SCENE_OPTIONS.map(s => `<option ${p.scene===s?'selected':''}>${s}</option>`).join('')}
         </select>
         <div style="display:flex; gap:8px; margin-top:4px;">
-          <select data-idx="${idx}" data-field="innRole" style="flex:1;" onchange="if(this.value==='공동') openJointPopup('inn', ${idx}, '${(p.innRole||'').replace(/'/g,"\\'")}', v => this.setAttribute('data-joint', v))">
+          <select data-idx="${idx}" data-field="innRole" style="flex:1;" data-joint="${isInnJoint ? (p.innRole || '') : ''}" onchange="if(this.value==='공동') openJointPopup('inn', ${idx}, this.getAttribute('data-joint') || '${(p.innRole||'').replace(/'/g,"\\'")}', v => this.setAttribute('data-joint', v))">
             <option value="">반입 담당</option>
             <option value="공동" ${isInnJoint?'selected':''}>공동</option>
             ${ROLE_NAMES.map(rn => `<option ${!isInnJoint && p.innRole===rn?'selected':''}>${rn}</option>`).join('')}
           </select>
-          <select data-idx="${idx}" data-field="outRole" style="flex:1;" onchange="if(this.value==='공동') openJointPopup('out', ${idx}, '${(p.outRole||'').replace(/'/g,"\\'")}', v => this.setAttribute('data-joint', v))">
+          <select data-idx="${idx}" data-field="outRole" style="flex:1;" data-joint="${isOutJoint ? (p.outRole || '') : ''}" onchange="if(this.value==='공동') openJointPopup('out', ${idx}, this.getAttribute('data-joint') || '${(p.outRole||'').replace(/'/g,"\\'")}', v => this.setAttribute('data-joint', v))">
             <option value="">회수 담당</option>
             <option value="회수 없음" ${p.outRole==='회수 없음'?'selected':''}>회수 없음</option>
             <option value="공동" ${isOutJoint?'selected':''}>공동</option>
