@@ -370,6 +370,54 @@
   .guide-content ul { margin: 8px 0; padding-left: 18px; }
   .guide-content li { margin-bottom: 6px; }
   .guide-content strong { color: var(--accent); }
+  /* 문의사항 */
+  .inquiry-list {
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+    overflow: hidden;
+  }
+  .inquiry-item {
+    padding: 16px 20px;
+    border-bottom: 1px solid #f5f5f7;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .inquiry-item:last-child { border-bottom: none; }
+  .inquiry-item:hover { background: #fafafa; }
+  .inquiry-title {
+    font-weight: 600;
+    color: var(--text);
+    flex: 1;
+  }
+  .inquiry-meta {
+    font-size: 0.8rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .pagination {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+  }
+  .pagination button {
+    background: white;
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-size: 0.85rem;
+  }
+  .pagination button.active {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+  }
   @media (max-width: 768px) {
     header { padding: 16px 16px 4px; }
     header h1 { font-size: 1.25rem; }
@@ -399,6 +447,7 @@
     .prop-chip { padding: 6px 10px; font-size: 0.75rem; }
     .timeline { margin-left: 6px; padding-left: 14px; border-left-color: var(--accent); }
     .modal { border-radius: 20px; padding: 18px; }
+    .inquiry-item { padding: 14px 16px; }
   }
 </style>
 </head>
@@ -421,6 +470,7 @@
     <button class="active" data-tab="roles">배역별 소품</button>
     <button data-tab="scenes">장면별 인아웃</button>
     <button data-tab="check">공연 체크</button>
+    <button data-tab="inquiry">문의사항</button>
   </nav>
 </div>
 
@@ -428,6 +478,7 @@
   <div id="roles" class="section active"></div>
   <div id="scenes" class="section"></div>
   <div id="check" class="section"></div>
+  <div id="inquiry" class="section"></div>
 </main>
 
 <div id="modal-container"></div>
