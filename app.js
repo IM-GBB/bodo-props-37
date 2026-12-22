@@ -473,6 +473,9 @@ function renderScenes() {
       });
     });
 
+    // 가나다순 정렬
+    propsForScene.sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+
     if (propsForScene.length > 0) {
       propsForScene.forEach((p, idx) => {
         const inn = p.innRole || '-';
