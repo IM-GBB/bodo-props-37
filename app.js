@@ -163,7 +163,16 @@ function openJointPopup(field, idx, currentValue, callback) {
 
 function renderRoles() {
   const el = document.getElementById('roles');
-  let html = '<div class="table-wrapper"><table><thead><tr><th>배역</th><th>준비 소품</th><th>메모</th><th>상태</th><th>최종 수정</th><th></th></tr></thead><tbody>';
+  let html = `
+    <div style="margin-bottom:12px; font-size:0.85rem; color:#475569;">
+      <strong>상태 표시:</strong>
+      <span class="status ready" style="margin-left:8px;">확인</span>
+      <span class="status editing" style="margin-left:8px;">수정중</span>
+      <span class="status todo" style="margin-left:8px;">대기</span>
+    </div>
+    <div class="table-wrapper"><table><thead><tr><th>배역</th><th>준비 소품</th><th>메모</th><th>최종 수정</th><th></th></tr></thead><tbody>
+  `;
+
   PROP_DATA.roles.forEach((r, i) => {
     const id = 'role-' + i;
     const props = roleProps[id] || [];
@@ -176,21 +185,21 @@ function renderRoles() {
             return `<span class="scene-num" title="${full}" onclick="showSceneTooltip('${num}', event)">${num}</span>`;
           }).join(', ')
         : '';
-      return numsHtml ? `${p.name} (${numsHtml})` : p.name;
+      const namePart = numsHtml ? `${p.name} (${numsHtml})` : p.name;
+      const statusBadge = `<span class="status ${statusClass(p.status)}" style="margin-left:6px; font-size:0.75rem;">${statusLabel(p.status)}</span>`;
+      return namePart + statusBadge;
     }).join(', ') || '-';
 
     const memo = roleMemos[id] || '';
     const memoDisplay = memo.trim()
       ? `<span style="color:#3b82f6; cursor:pointer; text-decoration:underline;" onclick="showMemoPopup('${memo.replace(/'/g, "\\'")}')">메모 보기</span>`
       : '-';
-    const statusText = props.length ? statusLabel(props[0].status) : '대기';
     const final = finalEditors[id] || '-';
 
     html += `<tr>
       <td><strong>${r.role}</strong></td>
       <td>${propsHtml}</td>
       <td>${memoDisplay}</td>
-      <td><span class="status ${statusClass(props[0]?.status || 'todo')}">${statusText}</span></td>
       <td>${final}</td>
       <td><button onclick="openRoleModal('${id}')" style="background:#3b82f6; color:white; border:none; padding:6px 12px; border-radius:6px; cursor:pointer;">수정</button></td>
     </tr>`;
@@ -331,7 +340,6 @@ function renderScenes() {
   const el = document.getElementById('scenes');
   let html = '<div class="table-wrapper"><table><thead><tr><th>장면</th><th>소품</th><th>IN 반입</th><th>OUT 회수</th><th>상태</th></tr></thead><tbody>';
 
-  // 고정 순서로 장면별 소품 표시 (배역 연동된 것만)
   SCENE_OPTIONS.forEach(sceneName => {
     const propsForScene = [];
     Object.values(roleProps).forEach(props => {
