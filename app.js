@@ -8,6 +8,7 @@ let edits = {};
 let roleProps = {}; // roleId -> [{name, scene, status, innRole, outRole}]
 let finalEditors = {};
 let roleMemos = {};
+let currentSceneToast = null;
 
 const SCENE_OPTIONS = [
   "01 기자회견", "02 재판 직전", "03 법정", "04 연극반", "05 법정",
@@ -36,8 +37,13 @@ function getSceneFullName(num) {
 }
 
 function showSceneTooltip(num, event) {
+  // 이전 툴팁 제거
+  if (currentSceneToast) {
+    currentSceneToast.remove();
+    currentSceneToast = null;
+  }
+
   const full = getSceneFullName(num);
-  // 간단한 토스트 형태로 표시 (모바일/타치 호환)
   const toast = document.createElement('div');
   toast.textContent = full;
   toast.style.cssText = `
@@ -55,7 +61,14 @@ function showSceneTooltip(num, event) {
   toast.style.left = Math.max(8, rect.left) + 'px';
   toast.style.top = (rect.bottom + 6) + 'px';
   document.body.appendChild(toast);
-  setTimeout(() => toast.remove(), 1800);
+  currentSceneToast = toast;
+
+  setTimeout(() => {
+    if (currentSceneToast === toast) {
+      toast.remove();
+      currentSceneToast = null;
+    }
+  }, 1800);
 }
 
 async function loadStatuses() {
