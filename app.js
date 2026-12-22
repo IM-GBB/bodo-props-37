@@ -140,19 +140,22 @@ function showMemoPopup(text) {
 
 function renderRoles() {
   const el = document.getElementById('roles');
-  let html = '<div class="table-wrapper"><table><thead><tr><th>배역</th><th>준비 소품</th><th>관련 장면</th><th>메모</th><th>상태</th><th>최종 수정</th><th></th></tr></thead><tbody>';
+  let html = '<div class="table-wrapper"><table><thead><tr><th>배역</th><th>준비 소품</th><th>메모</th><th>상태</th><th>최종 수정</th><th></th></tr></thead><tbody>';
   PROP_DATA.roles.forEach((r, i) => {
     const id = 'role-' + i;
     const props = roleProps[id] || [];
-    const propsText = props.map(p => p.name).join(', ') || '-';
 
-    const sceneNums = [...new Set(props.flatMap(p => (extractSceneNumbers(p.scene) || '').split(', ').filter(Boolean)))];
-    const scenesHtml = sceneNums.length
-      ? sceneNums.map(num => {
-          const full = getSceneFullName(num);
-          return `<span class="scene-num" title="${full}" onclick="showSceneTooltip('${num}', event)">${num}</span>`;
-        }).join(', ')
-      : '-';
+    // 소품 옆에 장면 숫자 표시
+    const propsHtml = props.map(p => {
+      const nums = extractSceneNumbers(p.scene);
+      const numsHtml = nums
+        ? nums.split(', ').map(num => {
+            const full = getSceneFullName(num);
+            return `<span class="scene-num" title="${full}" onclick="showSceneTooltip('${num}', event)">${num}</span>`;
+          }).join(', ')
+        : '';
+      return numsHtml ? `${p.name} (${numsHtml})` : p.name;
+    }).join(', ') || '-';
 
     const memo = roleMemos[id] || '';
     const memoDisplay = memo.trim()
@@ -163,8 +166,7 @@ function renderRoles() {
 
     html += `<tr>
       <td><strong>${r.role}</strong></td>
-      <td>${propsText}</td>
-      <td>${scenesHtml}</td>
+      <td>${propsHtml}</td>
       <td>${memoDisplay}</td>
       <td><span class="status ${statusClass(props[0]?.status || 'todo')}">${statusText}</span></td>
       <td>${final}</td>
