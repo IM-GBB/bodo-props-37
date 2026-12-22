@@ -10,6 +10,7 @@ let finalEditors = {};
 let roleMemos = {};
 let currentSceneToast = null;
 let pendingFinalEditor = {}; // roleId -> name (temporary until save)
+let savedScrollY = 0;
 
 // 공연 체크
 let currentShow = '리허설';
@@ -37,21 +38,21 @@ const DOUBLE_CAST = {
 
 const ACCENT = '#6d5efc';
 
-// 모달 열릴 때 배경 스크롤 잠금
+// 모달 열릴 때 배경 스크롤 잠금 (스크롤 위치 유지)
 function lockBodyScroll() {
+  savedScrollY = window.scrollY;
   document.body.style.overflow = 'hidden';
   document.body.style.position = 'fixed';
   document.body.style.width = '100%';
-  document.body.style.top = `-${window.scrollY}px`;
+  document.body.style.top = `-${savedScrollY}px`;
 }
 
 function unlockBodyScroll() {
-  const scrollY = document.body.style.top;
   document.body.style.overflow = '';
   document.body.style.position = '';
   document.body.style.width = '';
   document.body.style.top = '';
-  window.scrollTo(0, parseInt(scrollY || '0') * -1);
+  window.scrollTo(0, savedScrollY);
 }
 
 function extractSceneNumbers(sceneStr) {
@@ -211,14 +212,18 @@ function showMemoPopup(text) {
       <h3>메모</h3>
       <div style="white-space:pre-wrap; line-height:1.6;">${safeText}</div>
       <div style="margin-top:16px; text-align:right;">
-        <button onclick="this.closest('.modal-overlay').remove(); unlockBodyScroll();" style="background:#94a3b8; color:white;">닫기</button>
+        <button onclick="event.preventDefault(); this.closest('.modal-overlay').remove(); unlockBodyScroll();" style="background:#94a3b8; color:white;">닫기</button>
       </div>
     </div>
   `;
   document.body.appendChild(overlay);
 }
 
-function openMemoByRole(roleId) {
+function openMemoByRole(roleId, event) {
+  if (event) {
+    event.preventDefault();
+    event.stopPropagation();
+  }
   const memo = roleMemos[roleId] || '';
   showMemoPopup(memo);
 }
@@ -284,7 +289,7 @@ function renderRoles() {
 
     const memo = roleMemos[id] || '';
     const memoDisplay = memo.trim()
-      ? `<span style="color:${ACCENT}; cursor:pointer; text-decoration:underline;" onclick="openMemoByRole('${id}')">메모 보기</span>`
+      ? `<span style="color:${ACCENT}; cursor:pointer; text-decoration:underline;" onclick="openMemoByRole('${id}', event)">메모 보기</span>`
       : '-';
     const final = finalEditors[id] || '-';
 
