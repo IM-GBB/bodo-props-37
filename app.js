@@ -205,16 +205,22 @@ function showMemoPopup(text) {
       unlockBodyScroll();
     }
   };
+  const safeText = text.replace(/</g, '<').replace(/>/g, '>');
   overlay.innerHTML = `
     <div class="modal" style="max-width:480px;">
       <h3>메모</h3>
-      <div style="white-space:pre-wrap; line-height:1.6;">${text}</div>
+      <div style="white-space:pre-wrap; line-height:1.6;">${safeText}</div>
       <div style="margin-top:16px; text-align:right;">
         <button onclick="this.closest('.modal-overlay').remove(); unlockBodyScroll();" style="background:#94a3b8; color:white;">닫기</button>
       </div>
     </div>
   `;
   document.body.appendChild(overlay);
+}
+
+function openMemoByRole(roleId) {
+  const memo = roleMemos[roleId] || '';
+  showMemoPopup(memo);
 }
 
 function openJointPopup(field, idx, currentValue, callback) {
@@ -278,7 +284,7 @@ function renderRoles() {
 
     const memo = roleMemos[id] || '';
     const memoDisplay = memo.trim()
-      ? `<span style="color:${ACCENT}; cursor:pointer; text-decoration:underline;" onclick="showMemoPopup('${memo.replace(/'/g, "\\'")}')">메모 보기</span>`
+      ? `<span style="color:${ACCENT}; cursor:pointer; text-decoration:underline;" onclick="openMemoByRole('${id}')">메모 보기</span>`
       : '-';
     const final = finalEditors[id] || '-';
 
