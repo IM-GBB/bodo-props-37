@@ -207,6 +207,7 @@ function openRoleModal(roleId) {
           </select>
           <select data-idx="${idx}" data-field="outRole" style="flex:1;">
             <option value="">회수 담당</option>
+            <option value="회수 없음" ${p.outRole==='회수 없음'?'selected':''}>회수 없음</option>
             ${ROLE_NAMES.map(rn => `<option ${p.outRole===rn?'selected':''}>${rn}</option>`).join('')}
           </select>
         </div>
