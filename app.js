@@ -365,9 +365,47 @@ function closeModal() {
 }
 
 function addPropInModal(roleId) {
-  if (!roleProps[roleId]) roleProps[roleId] = [];
-  roleProps[roleId].push({ name: '', scene: '', status: 'todo', innRole: '', outRole: '' });
-  openRoleModal(roleId);
+  const propsContainer = document.getElementById('modal-props');
+  if (!propsContainer) return;
+
+  const idx = propsContainer.children.length;
+  const newPropHtml = `
+    <div style="margin-bottom:12px; padding:8px; background:#f8fafc; border-radius:6px;">
+      <input placeholder="소품명" value="" data-idx="${idx}" data-field="name">
+      <select data-idx="${idx}" data-field="scene">
+        <option value="">장면 선택</option>
+        ${SCENE_OPTIONS.map(s => `<option>${s}</option>`).join('')}
+      </select>
+      <div style="display:flex; gap:8px; margin-top:4px;">
+        <select data-idx="${idx}" data-field="innRole" style="flex:1;" data-joint="">
+          <option value="">반입 담당</option>
+          <option value="공동">공동</option>
+          ${ROLE_NAMES.map(rn => `<option>${rn}</option>`).join('')}
+        </select>
+        <select data-idx="${idx}" data-field="outRole" style="flex:1;" data-joint="">
+          <option value="">회수 담당</option>
+          <option value="회수 없음">회수 없음</option>
+          <option value="공동">공동</option>
+          ${ROLE_NAMES.map(rn => `<option>${rn}</option>`).join('')}
+        </select>
+      </div>
+      <select data-idx="${idx}" data-field="status" style="margin-top:4px;">
+        <option value="todo">대기</option>
+        <option value="ready">확인</option>
+        <option value="editing">수정중</option>
+      </select>
+    </div>
+  `;
+
+  propsContainer.insertAdjacentHTML('beforeend', newPropHtml);
+
+  // 새 칸으로 스크롤
+  const newDiv = propsContainer.lastElementChild;
+  if (newDiv) {
+    newDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    const input = newDiv.querySelector('input');
+    if (input) setTimeout(() => input.focus(), 100);
+  }
 }
 
 async function saveRoleFromModal(roleId) {
