@@ -297,18 +297,31 @@ function openRoleModal(roleId) {
 
   document.getElementById('modal-container').innerHTML = modalHtml;
 
-  // 이벤트 디레거이션으로 공동 팝업 안정적으로 처리
+  // 이벤트 디레거이션: change + click 모두 처리
   const modal = document.getElementById('role-edit-modal');
   if (modal) {
-    modal.addEventListener('change', function(e) {
-      const target = e.target;
-      if (target.tagName !== 'SELECT') return;
+    function handleJoint(target) {
       const field = target.dataset.field;
       if ((field === 'innRole' || field === 'outRole') && target.value === '공동') {
         const idx = target.dataset.idx;
         const current = target.getAttribute('data-joint') || '';
         const type = field === 'innRole' ? 'inn' : 'out';
         openJointPopup(type, idx, current, v => target.setAttribute('data-joint', v));
+      }
+    }
+
+    modal.addEventListener('change', function(e) {
+      if (e.target.tagName === 'SELECT') handleJoint(e.target);
+    });
+
+    // 이미 공동이 선택된 상태에서 다시 클릭해도 팝업이 떠도록
+    modal.addEventListener('click', function(e) {
+      const target = e.target;
+      if (target.tagName === 'SELECT' && (target.dataset.field === 'innRole' || target.dataset.field === 'outRole')) {
+        if (target.value === '공동') {
+          // 약간의 지연 후 팝업 (선택 동작이 완료된 다음)
+          setTimeout(() => handleJoint(target), 10);
+        }
       }
     });
   }
