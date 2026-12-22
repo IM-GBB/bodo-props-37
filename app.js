@@ -5,8 +5,9 @@ const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let statuses = {};
 let edits = {};
-let roleProps = {}; // roleId -> [{name, scene, note, status}]
+let roleProps = {}; // roleId -> [{name, scene, status}]
 let finalEditors = {}; // roleId -> name
+let roleMemos = {}; // roleId -> memo text
 
 const SCENE_OPTIONS = [
   "01 기자회견", "02 재판 직전", "03 법정", "04 연극반", "05 법정",
@@ -43,13 +44,12 @@ async function loadEdits() {
       roleProps[id] = (r.props || '').split(',').map(p => ({
         name: p.trim(),
         scene: r.scenes || '',
-        note: '', // 비고 비움
         status: 'todo'
       })).filter(p => p.name);
     }
-    // 기존 데이터에 비고가 있어도 비우기
-    roleProps[id] = (roleProps[id] || []).map(p => ({ ...p, note: '' }));
+    roleProps[id] = (roleProps[id] || []).map(p => ({ name: p.name, scene: p.scene || '', status: p.status || 'todo' }));
     finalEditors[id] = edits[`${id}|finalEditor`] || '';
+    roleMemos[id] = edits[`${id}|roleMemo`] || '';
   });
 }
 
@@ -68,16 +68,37 @@ function statusClass(s) {
   return s || 'todo';
 }
 
+// 메모 팝업
+function showMemoPopup(text) {
+  if (!text || !text.trim()) return;
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
+  overlay.innerHTML = `
+    <div class="modal" style="max-width:480px;">
+      <h3>메모</h3>
+      <div style="white-space:pre-wrap; line-height:1.6;">${text}</div>
+      <div style="margin-top:16px; text-align:right;">
+        <button onclick="this.closest('.modal-overlay').remove()" style="background:#94a3b8; color:white;">닫기</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+}
+
 // 배역별 표 렌더링
 function renderRoles() {
   const el = document.getElementById('roles');
-  let html = '<div class="table-wrapper"><table><thead><tr><th>배역</th><th>준비 소품</th><th>관련 장면</th><th>비고</th><th>상태</th><th>최종 수정</th><th></th></tr></thead><tbody>';
+  let html = '<div class="table-wrapper"><table><thead><tr><th>배역</th><th>준비 소품</th><th>관련 장면</th><th>메모</th><th>상태</th><th>최종 수정</th><th></th></tr></thead><tbody>';
   PROP_DATA.roles.forEach((r, i) => {
     const id = 'role-' + i;
     const props = roleProps[id] || [];
     const propsText = props.map(p => p.name).join(', ') || '-';
     const scenesText = [...new Set(props.map(p => p.scene).filter(Boolean))].join(', ') || '-';
-    const notesText = props.map(p => p.note).filter(Boolean).join(' / ') || '-';
+    const memo = roleMemos[id] || '';
+    const memoDisplay = memo.trim() 
+      ? `<span style="color:#3b82f6; cursor:pointer; text-decoration:underline;" onclick="showMemoPopup(\"${memo.replace(/"/g, '"')}\")">메모 보기</span>`
+      : '-';
     const statusText = props.length ? statusLabel(props[0].status) : '대기';
     const final = finalEditors[id] || '-';
 
@@ -85,7 +106,7 @@ function renderRoles() {
       <td><strong>${r.role}</strong></td>
       <td>${propsText}</td>
       <td>${scenesText}</td>
-      <td>${notesText}</td>
+      <td>${memoDisplay}</td>
       <td><span class="status ${statusClass(props[0]?.status || 'todo')}">${statusText}</span></td>
       <td>${final}</td>
       <td><button onclick="openRoleModal('${id}')" style="background:#3b82f6; color:white; border:none; padding:6px 12px; border-radius:6px; cursor:pointer;">수정</button></td>
@@ -101,6 +122,7 @@ function openRoleModal(roleId) {
   const roleName = PROP_DATA.roles[roleIndex].role;
   const props = roleProps[roleId] || [];
   const doubles = DOUBLE_CAST[roleName] || [];
+  const currentMemo = roleMemos[roleId] || '';
 
   let modalHtml = `
     <div class="modal-overlay" onclick="if(event.target.classList.contains('modal-overlay')) closeModal()">
@@ -117,7 +139,6 @@ function openRoleModal(roleId) {
           <option value="">장면 선택</option>
           ${SCENE_OPTIONS.map(s => `<option ${p.scene===s?'selected':''}>${s}</option>`).join('')}
         </select>
-        <input placeholder="비고 (선택)" value="${p.note||''}" data-idx="${idx}" data-field="note">
         <select data-idx="${idx}" data-field="status">
           <option value="todo" ${p.status==='todo'?'selected':''}>대기</option>
           <option value="ready" ${p.status==='ready'?'selected':''}>확인</option>
@@ -130,6 +151,8 @@ function openRoleModal(roleId) {
   modalHtml += `</div>
         <button onclick="addPropInModal('${roleId}')" style="background:#10b981; color:white;">+소품 추가</button>
         <hr style="margin:16px 0;">
+        <div><strong>메모</strong></div>
+        <textarea id="role-memo-input" placeholder="이 배역 전체 메모 (선택)" style="width:100%; min-height:80px; padding:8px; border:1px solid #e2e8f0; border-radius:6px; margin-bottom:12px;">${currentMemo}</textarea>
         <div><strong>최종 수정자</strong></div>
   `;
 
@@ -159,7 +182,7 @@ function closeModal() {
 
 function addPropInModal(roleId) {
   if (!roleProps[roleId]) roleProps[roleId] = [];
-  roleProps[roleId].push({ name: '', scene: '', note: '', status: 'todo' });
+  roleProps[roleId].push({ name: '', scene: '', status: 'todo' });
   openRoleModal(roleId);
 }
 
@@ -179,12 +202,17 @@ async function saveRoleFromModal(roleId) {
   indices.forEach(idx => {
     const name = modal.querySelector(`[data-idx="${idx}"][data-field="name"]`)?.value || '';
     const scene = modal.querySelector(`[data-idx="${idx}"][data-field="scene"]`)?.value || '';
-    const note = modal.querySelector(`[data-idx="${idx}"][data-field="note"]`)?.value || '';
     const status = modal.querySelector(`[data-idx="${idx}"][data-field="status"]`)?.value || 'todo';
-    if (name.trim()) newProps.push({ name: name.trim(), scene, note, status });
+    if (name.trim()) newProps.push({ name: name.trim(), scene, status });
   });
   roleProps[roleId] = newProps;
+
+  const memoInput = document.getElementById('role-memo-input');
+  const memo = memoInput ? memoInput.value.trim() : '';
+  roleMemos[roleId] = memo;
+
   await saveEdit(roleId, 'propsJson', JSON.stringify(newProps));
+  await saveEdit(roleId, 'roleMemo', memo);
   closeModal();
   renderAll();
 }
@@ -215,7 +243,7 @@ function renderScenes() {
           <td>${p.name} <span style="color:#64748b;font-size:0.8rem;">(배역 추가)</span></td>
           <td>-</td>
           <td>-</td>
-          <td>${p.note || ''}</td>
+          <td>-</td>
           <td><span class="status ${statusClass(p.status)}">${statusLabel(p.status)}</span></td>
         </tr>`;
       }
@@ -282,6 +310,9 @@ async function init() {
         }
         if (payload.new.field === 'finalEditor') {
           finalEditors[payload.new.id] = payload.new.content;
+        }
+        if (payload.new.field === 'roleMemo') {
+          roleMemos[payload.new.id] = payload.new.content;
         }
       }
       renderAll();
