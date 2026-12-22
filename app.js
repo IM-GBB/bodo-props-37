@@ -295,35 +295,38 @@ function renderScenes() {
   const el = document.getElementById('scenes');
   let html = '<div class="table-wrapper"><table><thead><tr><th>장면</th><th>소품</th><th>IN 반입</th><th>OUT 회수</th><th>상태</th></tr></thead><tbody>';
 
-  // 기본 장면 데이터
-  PROP_DATA.scenes.forEach((s, i) => {
-    const id = 'scene-' + i;
-    const st = statuses[id] || 'todo';
-    html += `<tr>
-      <td>${s.scene || ''}</td>
-      <td>${s.prop}</td>
-      <td>${s.inn}</td>
-      <td>${s.out}</td>
-      <td><span class="status ${statusClass(st)}" onclick="cycleStatus('${id}')">${statusLabel(st)}</span></td>
-    </tr>`;
-  });
-
-  // 배역별 소품에서 연동된 소품 추가
+  // 모든 배역 소품을 장면 순서대로 정렬해 한 줄씩 표시
+  const allProps = [];
   Object.entries(roleProps).forEach(([roleId, props]) => {
     props.forEach(p => {
       if (p.scene && p.name) {
-        const inn = p.innRole || '-';
-        const out = p.outRole || '-';
-        html += `<tr style="background:#f0fdf4;">
-          <td>${p.scene}</td>
-          <td>${p.name} <span style="color:#64748b;font-size:0.8rem;">(배역)</span></td>
-          <td>${inn}</td>
-          <td>${out}</td>
-          <td><span class="status ${statusClass(p.status)}">${statusLabel(p.status)}</span></td>
-        </tr>`;
+        allProps.push({ ...p, roleId });
       }
     });
   });
+
+  // SCENE_OPTIONS 순서대로 정렬
+  allProps.sort((a, b) => {
+    const aIdx = SCENE_OPTIONS.indexOf(a.scene);
+    const bIdx = SCENE_OPTIONS.indexOf(b.scene);
+    return (aIdx === -1 ? 999 : aIdx) - (bIdx === -1 ? 999 : bIdx);
+  });
+
+  allProps.forEach(p => {
+    const inn = p.innRole || '-';
+    const out = p.outRole || '-';
+    html += `<tr>
+      <td>${p.scene}</td>
+      <td>${p.name}</td>
+      <td>${inn}</td>
+      <td>${out}</td>
+      <td><span class="status ${statusClass(p.status)}">${statusLabel(p.status)}</span></td>
+    </tr>`;
+  });
+
+  if (allProps.length === 0) {
+    html += `<tr><td colspan="5" style="text-align:center; color:#64748b;">배역별 소품에서 장면을 지정하면 여기에 표시됩니다.</td></tr>`;
+  }
 
   html += '</tbody></table></div>';
   el.innerHTML = html;
