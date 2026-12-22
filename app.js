@@ -1,20 +1,20 @@
 // Supabase 연결
 const SUPABASE_URL = 'https://viqywtfilrskcsmzamly.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_g8GtNG5LHCflC7XxFgHZKA__mkBzsyn';
-const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let statuses = {};
 let edits = {}; // { "id|field": content }
 
 async function loadStatuses() {
-  const { data, error } = await supabase.from('prop_status').select('*');
+  const { data, error } = await sb.from('prop_status').select('*');
   if (error) { console.error(error); return; }
   statuses = {};
   (data || []).forEach(row => { statuses[row.id] = row.status; });
 }
 
 async function loadEdits() {
-  const { data, error } = await supabase.from('prop_edits').select('*');
+  const { data, error } = await sb.from('prop_edits').select('*');
   if (error) { console.error(error); return; }
   edits = {};
   (data || []).forEach(row => { edits[`${row.id}|${row.field}`] = row.content; });
@@ -22,14 +22,14 @@ async function loadEdits() {
 
 async function saveStatus(id, status) {
   statuses[id] = status;
-  const { error } = await supabase.from('prop_status').upsert({ id, status, updated_at: new Date().toISOString() });
+  const { error } = await sb.from('prop_status').upsert({ id, status, updated_at: new Date().toISOString() });
   if (error) console.error(error);
 }
 
 async function saveEdit(id, field, content) {
   const key = `${id}|${field}`;
   edits[key] = content;
-  const { error } = await supabase.from('prop_edits').upsert({ id, field, content, updated_at: new Date().toISOString() });
+  const { error } = await sb.from('prop_edits').upsert({ id, field, content, updated_at: new Date().toISOString() });
   if (error) console.error(error);
 }
 
@@ -167,7 +167,7 @@ document.querySelectorAll('nav button').forEach(btn => {
   });
 });
 
-// 메타 정보 (localStorage 유지, 필요하면 Supabase로 옮길 수 있음)
+// 메타 정보 (localStorage 유지)
 ['showDate', 'showRound', 'propManager'].forEach(id => {
   const el = document.getElementById(id);
   el.value = localStorage.getItem(id) || '';
@@ -176,11 +176,15 @@ document.querySelectorAll('nav button').forEach(btn => {
 
 // 초기 로드 + 실시간 구독
 async function init() {
-  await Promise.all([loadStatuses(), loadEdits()]);
+  try {
+    await Promise.all([loadStatuses(), loadEdits()]);
+  } catch (e) {
+    console.error('load error', e);
+  }
   renderAll();
 
   // Realtime
-  supabase
+  sb
     .channel('prop-changes')
     .on('postgres_changes', { event: '*', schema: 'public', table: 'prop_status' }, payload => {
       if (payload.new) statuses[payload.new.id] = payload.new.status;
