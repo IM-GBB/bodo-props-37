@@ -83,10 +83,9 @@ async function loadEdits() {
   edits = {};
   (data || []).forEach(row => { edits[`${row.id}|${row.field}`] = row.content; });
 
-  // 원본 데이터로 다시 초기화 (원본 소품 복원)
+  // 원본 데이터로 다시 초기화
   PROP_DATA.roles.forEach((r, i) => {
     const id = 'role-' + i;
-    // 원본 props로 초기화
     roleProps[id] = (r.props || '').split(',').map(p => ({
       name: p.trim(),
       scene: r.scenes || '',
@@ -94,12 +93,6 @@ async function loadEdits() {
       innRole: '',
       outRole: ''
     })).filter(p => p.name);
-
-    // 저장된 편집이 있으면 그것을 우선 (아래 주석 해제하면 항상 원본 유지)
-    // const raw = edits[`${id}|propsJson`];
-    // if (raw) {
-    //   try { roleProps[id] = JSON.parse(raw); } catch(e) {}
-    // }
 
     roleProps[id] = (roleProps[id] || []).map(p => ({
       name: p.name || '',
@@ -299,39 +292,34 @@ function renderScenes() {
   const el = document.getElementById('scenes');
   let html = '<div class="table-wrapper"><table><thead><tr><th>장면</th><th>소품</th><th>IN 반입</th><th>OUT 회수</th><th>상태</th></tr></thead><tbody>';
 
-  // 장면을 01부터 14까지 고정 순서로 돌리며, 각 장면 아래에 해당 소품만 한 줄씩 표시
-  SCENE_OPTIONS.forEach(sceneName => {
-    const propsForScene = [];
-    Object.entries(roleProps).forEach(([roleId, props]) => {
-      props.forEach(p => {
-        if (p.scene === sceneName && p.name) {
-          propsForScene.push(p);
-        }
-      });
-    });
+  // 원본 장면 데이터 복원
+  PROP_DATA.scenes.forEach((s, i) => {
+    const id = 'scene-' + i;
+    const st = statuses[id] || 'todo';
+    html += `<tr>
+      <td>${s.scene || ''}</td>
+      <td>${s.prop}</td>
+      <td>${s.inn}</td>
+      <td>${s.out}</td>
+      <td><span class="status ${statusClass(st)}" onclick="cycleStatus('${id}')">${statusLabel(st)}</span></td>
+    </tr>`;
+  });
 
-    if (propsForScene.length > 0) {
-      propsForScene.forEach((p, idx) => {
+  // 배역에서 연동된 소품 추가 (다른 색으로)
+  Object.entries(roleProps).forEach(([roleId, props]) => {
+    props.forEach(p => {
+      if (p.scene && p.name && SCENE_OPTIONS.includes(p.scene)) {
         const inn = p.innRole || '-';
         const out = p.outRole || '-';
-        html += `<tr>
-          <td>${idx === 0 ? sceneName : ''}</td>
-          <td>${p.name}</td>
+        html += `<tr style="background:#f0fdf4;">
+          <td>${p.scene}</td>
+          <td>${p.name} <span style="color:#64748b;font-size:0.8rem;">(배역)</span></td>
           <td>${inn}</td>
           <td>${out}</td>
           <td><span class="status ${statusClass(p.status)}">${statusLabel(p.status)}</span></td>
         </tr>`;
-      });
-    } else {
-      // 소품이 없는 장면도 고정으로 한 줄 표시
-      html += `<tr>
-        <td>${sceneName}</td>
-        <td style="color:#94a3b8;">-</td>
-        <td>-</td>
-        <td>-</td>
-        <td>-</td>
-      </tr>`;
-    }
+      }
+    });
   });
 
   html += '</tbody></table></div>';
