@@ -6,12 +6,20 @@ const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let statuses = {};
 let edits = {};
 let roleProps = {}; // roleId -> [{name, scene, note, status}]
+let finalEditors = {}; // roleId -> name
 
 const SCENE_OPTIONS = [
   "01 기자회견", "02 재판 직전", "03 법정", "04 연극반", "05 법정",
   "06 잔디밭", "07 법정", "07 〈햄릿〉", "08 징계위원회", "09 신문사",
   "10 유 대리의 회상", "11 잡지사", "12 동아리방", "13 모든 고문", "14 최후의 시간"
 ];
+
+const DOUBLE_CAST = {
+  '정배': ['태호', '준헌'],
+  '승욱': ['미옥', '장규'],
+  '남자': ['민재', '상준'],
+  '여자': ['서아', '나겸']
+};
 
 async function loadStatuses() {
   const { data, error } = await sb.from('prop_status').select('*');
@@ -25,14 +33,13 @@ async function loadEdits() {
   if (error) { console.error(error); return; }
   edits = {};
   (data || []).forEach(row => { edits[`${row.id}|${row.field}`] = row.content; });
-  // role props JSON 로드
+
   PROP_DATA.roles.forEach((r, i) => {
     const id = 'role-' + i;
     const raw = edits[`${id}|propsJson`];
     if (raw) {
       try { roleProps[id] = JSON.parse(raw); } catch(e) { roleProps[id] = []; }
     } else {
-      // 기본 데이터를 초기화
       roleProps[id] = (r.props || '').split(',').map(p => ({
         name: p.trim(),
         scene: r.scenes || '',
@@ -40,6 +47,7 @@ async function loadEdits() {
         status: 'todo'
       })).filter(p => p.name);
     }
+    finalEditors[id] = edits[`${id}|finalEditor`] || '';
   });
 }
 
@@ -47,20 +55,6 @@ async function saveEdit(id, field, content) {
   const key = `${id}|${field}`;
   edits[key] = content;
   const { error } = await sb.from('prop_edits').upsert({ id, field, content, updated_at: new Date().toISOString() });
-  if (error) console.error(error);
-}
-
-function cycleStatus(id) {
-  const order = ['todo', 'ready', 'in', 'out'];
-  const current = statuses[id] || 'todo';
-  const next = order[(order.indexOf(current) + 1) % order.length];
-  statuses[id] = next;
-  saveStatus(id, next);
-  renderAll();
-}
-
-async function saveStatus(id, status) {
-  const { error } = await sb.from('prop_status').upsert({ id, status, updated_at: new Date().toISOString() });
   if (error) console.error(error);
 }
 
@@ -72,51 +66,57 @@ function statusClass(s) {
   return s || 'todo';
 }
 
-// 배역 카드 렌더링
+// 배역별 표 렌더링
 function renderRoles() {
   const el = document.getElementById('roles');
-  let html = '<div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap:16px;">';
+  let html = '<table><thead><tr><th>배역</th><th>준비 소품</th><th>관련 장면</th><th>비고</th><th>상태</th><th>최종 수정</th><th></th></tr></thead><tbody>';
   PROP_DATA.roles.forEach((r, i) => {
     const id = 'role-' + i;
     const props = roleProps[id] || [];
-    html += `
-      <div style="background:white; border:1px solid #e2e8f0; border-radius:12px; padding:16px; box-shadow:0 1px 3px rgba(0,0,0,0.06);">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-          <h3 style="margin:0; font-size:1.2rem; color:#0f172a;">${r.role}</h3>
-          <button onclick="openRoleEditor('${id}')" style="background:#3b82f6; color:white; border:none; padding:6px 12px; border-radius:6px; cursor:pointer; font-size:0.85rem;">수정</button>
-        </div>
-        <div style="font-size:0.9rem;">
-          ${props.map(p => `
-            <div style="padding:6px 0; border-bottom:1px solid #f1f5f9;">
-              <strong>${p.name}</strong>
-              ${p.scene ? `<span style="color:#3b82f6; font-size:0.8rem; margin-left:6px;">(${p.scene})</span>` : ''}
-              ${p.note ? `<div style="color:#64748b; font-size:0.8rem;">${p.note}</div>` : ''}
-              <span class="status ${statusClass(p.status)}" style="margin-left:8px;">${statusLabel(p.status)}</span>
-            </div>
-          `).join('') || '<div style="color:#94a3b8;">소품 없음</div>'}
-        </div>
-      </div>
-    `;
+    const propsText = props.map(p => p.name).join(', ') || '-';
+    const scenesText = [...new Set(props.map(p => p.scene).filter(Boolean))].join(', ') || '-';
+    const notesText = props.map(p => p.note).filter(Boolean).join(' / ') || '-';
+    const statusText = props.length ? statusLabel(props[0].status) : '대기';
+    const final = finalEditors[id] || '-';
+
+    html += `<tr>
+      <td><strong>${r.role}</strong></td>
+      <td>${propsText}</td>
+      <td>${scenesText}</td>
+      <td>${notesText}</td>
+      <td><span class="status ${statusClass(props[0]?.status || 'todo')}">${statusText}</span></td>
+      <td>${final}</td>
+      <td><button onclick="openRoleModal('${id}')" style="background:#3b82f6; color:white; border:none; padding:6px 12px; border-radius:6px; cursor:pointer;">수정</button></td>
+    </tr>`;
   });
-  html += '</div>';
+  html += '</tbody></table>';
   el.innerHTML = html;
 }
 
-// 수정 모달 (간단한 팝업 대신 prompt로 우선 구현)
-function openRoleEditor(roleId) {
+// 모달 열기
+function openRoleModal(roleId) {
+  const roleIndex = parseInt(roleId.split('-')[1]);
+  const roleName = PROP_DATA.roles[roleIndex].role;
   const props = roleProps[roleId] || [];
-  let formHtml = `<div id="editor-${roleId}" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px; margin-top:12px;">`;
-  formHtml += `<h4 style="margin:0 0 8px;">소품 수정</h4>`;
+  const doubles = DOUBLE_CAST[roleName] || [];
+
+  let modalHtml = `
+    <div class="modal-overlay" onclick="if(event.target.classList.contains('modal-overlay')) closeModal()">
+      <div class="modal">
+        <h3>${roleName} 소품 수정</h3>
+        <div id="modal-props">
+  `;
+
   props.forEach((p, idx) => {
-    formHtml += `
-      <div style="margin-bottom:10px; padding:8px; background:white; border-radius:6px;">
-        <input placeholder="소품명" value="${p.name}" data-idx="${idx}" data-field="name" style="width:100%; margin-bottom:4px; padding:4px;">
-        <select data-idx="${idx}" data-field="scene" style="width:100%; margin-bottom:4px; padding:4px;">
+    modalHtml += `
+      <div style="margin-bottom:12px; padding:8px; background:#f8fafc; border-radius:6px;">
+        <input placeholder="소품명" value="${p.name}" data-idx="${idx}" data-field="name">
+        <select data-idx="${idx}" data-field="scene">
           <option value="">장면 선택</option>
           ${SCENE_OPTIONS.map(s => `<option ${p.scene===s?'selected':''}>${s}</option>`).join('')}
         </select>
-        <input placeholder="비고 (선택)" value="${p.note||''}" data-idx="${idx}" data-field="note" style="width:100%; margin-bottom:4px; padding:4px;">
-        <select data-idx="${idx}" data-field="status" style="width:100%; padding:4px;">
+        <input placeholder="비고 (선택)" value="${p.note||''}" data-idx="${idx}" data-field="note">
+        <select data-idx="${idx}" data-field="status">
           <option value="todo" ${p.status==='todo'?'selected':''}>대기</option>
           <option value="ready" ${p.status==='ready'?'selected':''}>확인</option>
           <option value="editing" ${p.status==='editing'?'selected':''}>수정중</option>
@@ -124,46 +124,75 @@ function openRoleEditor(roleId) {
       </div>
     `;
   });
-  formHtml += `
-    <button onclick="addProp('${roleId}')" style="background:#10b981; color:white; border:none; padding:6px 12px; border-radius:6px; margin-right:8px;">+소품 추가</button>
-    <button onclick="saveRoleProps('${roleId}')" style="background:#3b82f6; color:white; border:none; padding:6px 12px; border-radius:6px;">저장</button>
-    <button onclick="document.getElementById('editor-${roleId}').remove()" style="background:#94a3b8; color:white; border:none; padding:6px 12px; border-radius:6px; margin-left:8px;">취소</button>
-  </div>`;
-  const card = document.querySelector(`[onclick="openRoleEditor('${roleId}')"]`).closest('div');
-  card.insertAdjacentHTML('beforeend', formHtml);
+
+  modalHtml += `</div>
+        <button onclick="addPropInModal('${roleId}')" style="background:#10b981; color:white;">+소품 추가</button>
+        <hr style="margin:16px 0;">
+        <div><strong>최종 수정자</strong></div>
+  `;
+
+  if (doubles.length) {
+    doubles.forEach(name => {
+      modalHtml += `<button onclick="setFinalEditor('${roleId}', '${name}')" style="background:#e2e8f0; color:#1e293b; margin:4px 4px 0 0;">${name}</button>`;
+    });
+  } else {
+    modalHtml += `<div style="color:#64748b; font-size:0.85rem;">더블 캐스트 아님</div>`;
+  }
+
+  modalHtml += `
+        <div style="margin-top:16px;">
+          <button onclick="saveRoleFromModal('${roleId}')" style="background:#3b82f6; color:white;">저장</button>
+          <button onclick="closeModal()" style="background:#94a3b8; color:white;">취소</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('modal-container').innerHTML = modalHtml;
 }
 
-function addProp(roleId) {
+function closeModal() {
+  document.getElementById('modal-container').innerHTML = '';
+}
+
+function addPropInModal(roleId) {
   if (!roleProps[roleId]) roleProps[roleId] = [];
   roleProps[roleId].push({ name: '', scene: '', note: '', status: 'todo' });
-  renderRoles();
-  openRoleEditor(roleId);
+  openRoleModal(roleId); // 재오픈으로 갱신
 }
 
-async function saveRoleProps(roleId) {
-  const editor = document.getElementById(`editor-${roleId}`);
-  if (!editor) return;
-  const inputs = editor.querySelectorAll('[data-idx]');
+function setFinalEditor(roleId, name) {
+  finalEditors[roleId] = name;
+  saveEdit(roleId, 'finalEditor', name);
+  // 모달 안에서 바로 표시를 위해 닫고 다시 열기
+  closeModal();
+  openRoleModal(roleId);
+}
+
+async function saveRoleFromModal(roleId) {
+  const modal = document.querySelector('.modal');
+  if (!modal) return;
+  const inputs = modal.querySelectorAll('[data-idx]');
   const newProps = [];
-  const maxIdx = Math.max(...Array.from(inputs).map(i => parseInt(i.dataset.idx)));
-  for (let i = 0; i <= maxIdx; i++) {
-    const name = editor.querySelector(`[data-idx="${i}"][data-field="name"]`)?.value || '';
-    const scene = editor.querySelector(`[data-idx="${i}"][data-field="scene"]`)?.value || '';
-    const note = editor.querySelector(`[data-idx="${i}"][data-field="note"]`)?.value || '';
-    const status = editor.querySelector(`[data-idx="${i}"][data-field="status"]`)?.value || 'todo';
+  const indices = [...new Set(Array.from(inputs).map(i => i.dataset.idx))];
+  indices.forEach(idx => {
+    const name = modal.querySelector(`[data-idx="${idx}"][data-field="name"]`)?.value || '';
+    const scene = modal.querySelector(`[data-idx="${idx}"][data-field="scene"]`)?.value || '';
+    const note = modal.querySelector(`[data-idx="${idx}"][data-field="note"]`)?.value || '';
+    const status = modal.querySelector(`[data-idx="${idx}"][data-field="status"]`)?.value || 'todo';
     if (name.trim()) newProps.push({ name: name.trim(), scene, note, status });
-  }
+  });
   roleProps[roleId] = newProps;
   await saveEdit(roleId, 'propsJson', JSON.stringify(newProps));
+  closeModal();
   renderAll();
 }
 
-// 장면별 인아웃 (기본 + 배역에서 선택된 소품 반영)
+// 장면별 인아웃
 function renderScenes() {
   const el = document.getElementById('scenes');
   let html = '<table><thead><tr><th>장면</th><th>소품</th><th>IN 반입</th><th>OUT 회수</th><th>메모</th><th>상태</th></tr></thead><tbody>';
 
-  // 기본 데이터
   PROP_DATA.scenes.forEach((s, i) => {
     const id = 'scene-' + i;
     const st = statuses[id] || 'todo';
@@ -177,7 +206,6 @@ function renderScenes() {
     </tr>`;
   });
 
-  // 배역별에서 추가된 소품 반영
   Object.entries(roleProps).forEach(([roleId, props]) => {
     props.forEach(p => {
       if (p.scene && p.name) {
@@ -195,6 +223,20 @@ function renderScenes() {
 
   html += '</tbody></table>';
   el.innerHTML = html;
+}
+
+function cycleStatus(id) {
+  const order = ['todo', 'ready', 'in', 'out'];
+  const current = statuses[id] || 'todo';
+  const next = order[(order.indexOf(current) + 1) % order.length];
+  statuses[id] = next;
+  saveStatus(id, next);
+  renderAll();
+}
+
+async function saveStatus(id, status) {
+  const { error } = await sb.from('prop_status').upsert({ id, status, updated_at: new Date().toISOString() });
+  if (error) console.error(error);
 }
 
 function renderAll() {
@@ -233,8 +275,13 @@ async function init() {
       renderAll();
     })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'prop_edits' }, payload => {
-      if (payload.new && payload.new.field === 'propsJson') {
-        try { roleProps[payload.new.id] = JSON.parse(payload.new.content); } catch(e) {}
+      if (payload.new) {
+        if (payload.new.field === 'propsJson') {
+          try { roleProps[payload.new.id] = JSON.parse(payload.new.content); } catch(e) {}
+        }
+        if (payload.new.field === 'finalEditor') {
+          finalEditors[payload.new.id] = payload.new.content;
+        }
       }
       renderAll();
     })
