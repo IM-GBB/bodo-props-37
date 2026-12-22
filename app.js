@@ -696,15 +696,27 @@ function renderAll() {
   renderCheck();
 }
 
-// 탭 전환
+// 탭 전환 + 마지막 탭 기억
+function switchTab(tab) {
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  const btn = document.querySelector(`nav button[data-tab="${tab}"]`);
+  if (btn) btn.classList.add('active');
+  const section = document.getElementById(tab);
+  if (section) section.classList.add('active');
+  localStorage.setItem('bodo-active-tab', tab);
+}
+
 document.querySelectorAll('nav button').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
-    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-    btn.classList.add('active');
-    document.getElementById(btn.dataset.tab).classList.add('active');
-  });
+  btn.addEventListener('click', () => switchTab(btn.dataset.tab));
 });
+
+function restoreTab() {
+  const saved = localStorage.getItem('bodo-active-tab');
+  if (saved && ['roles', 'scenes', 'check'].includes(saved)) {
+    switchTab(saved);
+  }
+}
 
 // ===== 이용 안내 =====
 function openGuide() {
@@ -804,6 +816,7 @@ async function init() {
     console.error('load error', e);
   }
   renderAll();
+  restoreTab();
 
   sb
     .channel('prop-changes')
