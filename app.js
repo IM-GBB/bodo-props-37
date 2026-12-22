@@ -85,13 +85,25 @@ async function loadEdits() {
 
   PROP_DATA.roles.forEach((r, i) => {
     const id = 'role-' + i;
-    roleProps[id] = (r.props || '').split(',').map(p => ({
-      name: p.trim(),
-      scene: '',
-      status: 'todo',
-      innRole: '',
-      outRole: ''
-    })).filter(p => p.name);
+
+    // 저장된 propsJson이 있으면 그것을 우선 사용 (테스트 데이터 유지)
+    const saved = edits[`${id}|propsJson`];
+    if (saved) {
+      try {
+        roleProps[id] = JSON.parse(saved);
+      } catch (e) {
+        roleProps[id] = [];
+      }
+    } else {
+      // 없으면 원본으로 초기화
+      roleProps[id] = (r.props || '').split(',').map(p => ({
+        name: p.trim(),
+        scene: '',
+        status: 'todo',
+        innRole: '',
+        outRole: ''
+      })).filter(p => p.name);
+    }
 
     roleProps[id] = (roleProps[id] || []).map(p => ({
       name: p.name || '',
@@ -100,6 +112,7 @@ async function loadEdits() {
       innRole: p.innRole || '',
       outRole: p.outRole || ''
     }));
+
     finalEditors[id] = edits[`${id}|finalEditor`] || '';
     roleMemos[id] = edits[`${id}|roleMemo`] || '';
   });
@@ -140,10 +153,15 @@ function showMemoPopup(text) {
 function openJointPopup(field, idx, currentValue, callback) {
   const selected = (currentValue || '').split(',').map(s => s.trim()).filter(Boolean);
   let html = `<div class="modal-overlay" id="joint-popup" style="z-index:1001;">
-    <div class="modal" style="max-width:400px; text-align:center;">
+    <div class="modal" style="max-width:420px; text-align:center;">
       <h3>${field === 'inn' ? '반입' : '회수'} 공동 담당 선택</h3>
-      <div style="display:flex; flex-wrap:wrap; gap:16px; margin:16px 0; justify-content:center;">
-        ${ROLE_NAMES.map(rn => `<label style="display:flex; align-items:center; gap:4px;"><input type="checkbox" value="${rn}" ${selected.includes(rn)?'checked':''}> ${rn}</label>`).join('')}
+      <div style="display:flex; flex-wrap:wrap; gap:20px; margin:20px 0; justify-content:center;">
+        ${ROLE_NAMES.map(rn => `
+          <div style="display:flex; flex-direction:column; align-items:center; gap:6px;">
+            <input type="checkbox" value="${rn}" ${selected.includes(rn)?'checked':''} style="width:18px; height:18px;">
+            <span style="font-size:0.9rem;">${rn}</span>
+          </div>
+        `).join('')}
       </div>
       <div style="text-align:center;">
         <button onclick="confirmJoint('${field}', ${idx})" style="background:#3b82f6; color:white; margin-right:8px;">확인</button>
