@@ -26,14 +26,16 @@
     color: var(--text);
     line-height: 1.5;
   }
+  .sticky-top {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: white;
+  }
   header {
     background: var(--header-bg);
     border-bottom: 1px solid var(--border);
     padding: 16px 20px;
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -82,9 +84,6 @@
     background: var(--nav-bg);
     border-bottom: 1px solid var(--border);
     overflow-x: auto;
-    position: sticky;
-    top: 110px;
-    z-index: 99;
   }
   nav button {
     background: #ffffff;
@@ -326,7 +325,7 @@
     .site-selector { padding: 8px 12px; }
     .site-selector a { padding: 6px 12px; font-size: 0.8rem; }
     main { padding: 8px; }
-    nav { padding: 6px 8px; top: 100px; gap: 6px; }
+    nav { padding: 6px 8px; gap: 6px; }
     nav button { padding: 6px 12px; font-size: 0.8rem; }
     th, td {
       padding: 6px 6px;
@@ -359,24 +358,26 @@
 </style>
 </head>
 <body>
-<header>
-  <div>
-    <h1>보도지침 · 소품 관리</h1>
-    <p>극단ON 37기 · 리허설 / 공연용 · 실시간 공유</p>
+<div class="sticky-top">
+  <header>
+    <div>
+      <h1>보도지침 · 소품 관리</h1>
+      <p>극단ON 37기 · 리허설 / 공연용 · 실시간 공유</p>
+    </div>
+    <button class="guide-btn" onclick="openGuide()">이용 안내</button>
+  </header>
+
+  <div class="site-selector">
+    <a href="https://bodo-rehearsal-26.grandmixer513.chatgpt.site/?crew=hydZWWhqOcpm5ovjl8OZuw" target="_blank">리허설 관리</a>
+    <a href="https://bdjc-on37.vercel.app" class="current">소품 관리 (현재)</a>
   </div>
-  <button class="guide-btn" onclick="openGuide()">이용 안내</button>
-</header>
 
-<div class="site-selector">
-  <a href="https://bodo-rehearsal-26.grandmixer513.chatgpt.site/?crew=hydZWWhqOcpm5ovjl8OZuw" target="_blank">리허설 관리</a>
-  <a href="https://bdjc-on37.vercel.app" class="current">소품 관리 (현재)</a>
+  <nav>
+    <button class="active" data-tab="roles">배역별 소품</button>
+    <button data-tab="scenes">장면별 인아웃</button>
+    <button data-tab="check">공연 체크</button>
+  </nav>
 </div>
-
-<nav>
-  <button class="active" data-tab="roles">배역별 소품</button>
-  <button data-tab="scenes">장면별 인아웃</button>
-  <button data-tab="check">공연 체크</button>
-</nav>
 
 <main>
   <div id="roles" class="section active"></div>
