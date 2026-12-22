@@ -295,38 +295,40 @@ function renderScenes() {
   const el = document.getElementById('scenes');
   let html = '<div class="table-wrapper"><table><thead><tr><th>장면</th><th>소품</th><th>IN 반입</th><th>OUT 회수</th><th>상태</th></tr></thead><tbody>';
 
-  // 모든 배역 소품을 장면 순서대로 정렬해 한 줄씩 표시
-  const allProps = [];
-  Object.entries(roleProps).forEach(([roleId, props]) => {
-    props.forEach(p => {
-      if (p.scene && p.name) {
-        allProps.push({ ...p, roleId });
-      }
+  // 장면을 01부터 14까지 고정 순서로 돌리며, 각 장면 아래에 해당 소품만 한 줄씩 표시
+  SCENE_OPTIONS.forEach(sceneName => {
+    const propsForScene = [];
+    Object.entries(roleProps).forEach(([roleId, props]) => {
+      props.forEach(p => {
+        if (p.scene === sceneName && p.name) {
+          propsForScene.push(p);
+        }
+      });
     });
-  });
 
-  // SCENE_OPTIONS 순서대로 정렬
-  allProps.sort((a, b) => {
-    const aIdx = SCENE_OPTIONS.indexOf(a.scene);
-    const bIdx = SCENE_OPTIONS.indexOf(b.scene);
-    return (aIdx === -1 ? 999 : aIdx) - (bIdx === -1 ? 999 : bIdx);
+    if (propsForScene.length > 0) {
+      propsForScene.forEach((p, idx) => {
+        const inn = p.innRole || '-';
+        const out = p.outRole || '-';
+        html += `<tr>
+          <td>${idx === 0 ? sceneName : ''}</td>
+          <td>${p.name}</td>
+          <td>${inn}</td>
+          <td>${out}</td>
+          <td><span class="status ${statusClass(p.status)}">${statusLabel(p.status)}</span></td>
+        </tr>`;
+      });
+    } else {
+      // 소품이 없는 장면도 고정으로 한 줄 표시
+      html += `<tr>
+        <td>${sceneName}</td>
+        <td style="color:#94a3b8;">-</td>
+        <td>-</td>
+        <td>-</td>
+        <td>-</td>
+      </tr>`;
+    }
   });
-
-  allProps.forEach(p => {
-    const inn = p.innRole || '-';
-    const out = p.outRole || '-';
-    html += `<tr>
-      <td>${p.scene}</td>
-      <td>${p.name}</td>
-      <td>${inn}</td>
-      <td>${out}</td>
-      <td><span class="status ${statusClass(p.status)}">${statusLabel(p.status)}</span></td>
-    </tr>`;
-  });
-
-  if (allProps.length === 0) {
-    html += `<tr><td colspan="5" style="text-align:center; color:#64748b;">배역별 소품에서 장면을 지정하면 여기에 표시됩니다.</td></tr>`;
-  }
 
   html += '</tbody></table></div>';
   el.innerHTML = html;
