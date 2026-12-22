@@ -339,16 +339,24 @@ function openRoleModal(roleId) {
 }
 
 function selectFinalEditorTemp(roleId, name, btn) {
-  pendingFinalEditor[roleId] = name;
-  // 버튼 색 업데이트
-  const container = document.getElementById('final-editor-buttons');
-  if (container) {
-    container.querySelectorAll('button').forEach(b => {
-      b.style.background = '#e2e8f0';
-      b.style.color = '#1e293b';
-    });
-    btn.style.background = '#3b82f6';
-    btn.style.color = 'white';
+  const current = pendingFinalEditor[roleId] || '';
+  if (current === name) {
+    // 다시 누르면 선택 취소
+    pendingFinalEditor[roleId] = '';
+    btn.style.background = '#e2e8f0';
+    btn.style.color = '#1e293b';
+  } else {
+    // 새로 선택
+    pendingFinalEditor[roleId] = name;
+    const container = document.getElementById('final-editor-buttons');
+    if (container) {
+      container.querySelectorAll('button').forEach(b => {
+        b.style.background = '#e2e8f0';
+        b.style.color = '#1e293b';
+      });
+      btn.style.background = '#3b82f6';
+      btn.style.color = 'white';
+    }
   }
 }
 
@@ -392,12 +400,10 @@ async function saveRoleFromModal(roleId) {
   const memo = memoInput ? memoInput.value.trim() : '';
   roleMemos[roleId] = memo;
 
-  // 최종 수정자는 저장 시에만 적용
+  // 최종 수정자는 저장 시에만 적용 (비워도 허용)
   const finalName = pendingFinalEditor[roleId] || '';
-  if (finalName) {
-    finalEditors[roleId] = finalName;
-    await saveEdit(roleId, 'finalEditor', finalName);
-  }
+  finalEditors[roleId] = finalName;
+  await saveEdit(roleId, 'finalEditor', finalName);
 
   await saveEdit(roleId, 'propsJson', JSON.stringify(newProps));
   await saveEdit(roleId, 'roleMemo', memo);
