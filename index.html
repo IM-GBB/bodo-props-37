@@ -78,23 +78,28 @@
     border-color: var(--accent);
     color: white;
   }
-  main { padding: 20px; max-width: 1200px; margin: 0 auto; }
+  main { padding: 20px; max-width: 1400px; margin: 0 auto; }
   .section { display: none; }
   .section.active { display: block; }
+  .table-wrapper {
+    overflow-x: auto;
+    margin-bottom: 24px;
+  }
   table {
     width: 100%;
     border-collapse: collapse;
     background: var(--card);
     border-radius: 12px;
     overflow: hidden;
-    margin-bottom: 24px;
     box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    min-width: 800px;
   }
   th, td {
     padding: 12px 14px;
     text-align: left;
     border-bottom: 1px solid var(--border);
-    vertical-align: top;
+    vertical-align: middle;
+    white-space: nowrap;
   }
   th {
     background: #f1f5f9;
