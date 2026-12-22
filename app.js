@@ -65,6 +65,17 @@ function getSceneFullName(num) {
   return found || num;
 }
 
+function formatSceneCell(sceneName) {
+  if (!sceneName) return '';
+  const match = sceneName.match(/^(\d+)\s*(.*)$/);
+  if (match) {
+    const num = match[1];
+    const text = match[2] || '';
+    return `<span style="display:inline-flex; align-items:center; width:100%;"><span style="text-align:left; min-width:2.2em; font-weight:600;">${num}</span><span style="flex:1; text-align:center;">${text}</span></span>`;
+  }
+  return sceneName;
+}
+
 function showSceneTooltip(num, event) {
   if (currentSceneToast) {
     currentSceneToast.remove();
@@ -526,8 +537,9 @@ function renderScenes() {
       propsForScene.forEach((p, idx) => {
         const inn = p.innRole || '-';
         const out = p.outRole || '-';
+        const sceneCell = idx === 0 ? formatSceneCell(sceneName) : '';
         html += `<tr>
-          <td>${idx === 0 ? sceneName : ''}</td>
+          <td>${sceneCell}</td>
           <td>${p.name}</td>
           <td>${inn}</td>
           <td>${out}</td>
@@ -536,7 +548,7 @@ function renderScenes() {
       });
     } else {
       html += `<tr>
-        <td>${sceneName}</td>
+        <td>${formatSceneCell(sceneName)}</td>
         <td style="color:#94a3b8;">-</td>
         <td>-</td>
         <td>-</td>
