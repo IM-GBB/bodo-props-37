@@ -568,7 +568,6 @@ function renderCheck() {
   if (selectedCheckRole) {
     const roleIndex = parseInt(selectedCheckRole.split('-')[1]);
     const roleName = PROP_DATA.roles[roleIndex].role;
-    // 항상 최신 roleProps를 사용 (배역별 소품과 연동)
     const props = roleProps[selectedCheckRole] || [];
 
     const sorted = [...props].sort((a, b) => {
@@ -654,6 +653,84 @@ document.querySelectorAll('nav button').forEach(btn => {
   });
 });
 
+// ===== 이용 안내 =====
+function openGuide() {
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
+
+  overlay.innerHTML = `
+    <div class="modal" style="max-width:560px;">
+      <h3>이용 안내</h3>
+      <div class="guide-tabs">
+        <button class="active" onclick="showGuideTab('roles', this)">배역별 소품</button>
+        <button onclick="showGuideTab('scenes', this)">장면별 인아웃</button>
+        <button onclick="showGuideTab('check', this)">공연 체크</button>
+      </div>
+      <div id="guide-content" class="guide-content"></div>
+      <div style="margin-top:16px; text-align:right;">
+        <button onclick="this.closest('.modal-overlay').remove()" style="background:#94a3b8; color:white;">닫기</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+  showGuideTab('roles', overlay.querySelector('.guide-tabs button'));
+}
+
+function showGuideTab(tab, btn) {
+  document.querySelectorAll('.guide-tabs button').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+
+  const content = document.getElementById('guide-content');
+  if (!content) return;
+
+  if (tab === 'roles') {
+    content.innerHTML = `
+      <h4>배역별 소품</h4>
+      <ul>
+        <li><strong>수정</strong> 버튼을 누르면 팝업이 열립니다.</li>
+        <li>소품 이름, 장면, 반입/회수 담당, 상태를 입력할 수 있습니다.</li>
+        <li>장면은 01~12 중 선택하면 됩니다. (툴팁으로 장면 이름 확인 가능)</li>
+        <li>회수에서 <strong>공동</strong>을 선택하면 여러 배역을 같이 선택할 수 있습니다.</li>
+        <li>소품 삭제 버튼으로 해당 소품을 지울 수 있습니다.</li>
+        <li>저장하면 표와 장면별 인아웃에 즉시 반영됩니다.</li>
+        <li>더블 캐스트는 최종 수정자를 선택할 수 있습니다. (다시 누르면 취소)</li>
+      </ul>
+      <p style="color:#64748b; font-size:0.85rem; margin-top:8px;">예: 정배 선언문 → 장면 01 선택 → 반입 정배 → 저장</p>
+    `;
+  } else if (tab === 'scenes') {
+    content.innerHTML = `
+      <h4>장면별 인아웃</h4>
+      <ul>
+        <li>배역별 소품에서 설정한 소품이 장면 순서대로 자동 정리됩니다.</li>
+        <li>같은 장면 안의 소품은 가나다순으로 정렬됩니다.</li>
+        <li>반입/회수 담당자가 함께 표시됩니다.</li>
+        <li>소품을 수정하면 여기서도 즉시 반영됩니다.</li>
+      </ul>
+      <p style="color:#64748b; font-size:0.85rem; margin-top:8px;">예: 01 기자회견 장면에 선언문이 반입 정배·주혁으로 표시</p>
+    `;
+  } else {
+    content.innerHTML = `
+      <h4>공연 체크</h4>
+      <ul>
+        <li>위에서 회차를 선택합니다. (리허설, 9일 첫공 등)</li>
+        <li>배역 버튼을 누르면 해당 배역 소품이 장면 순서대로 보입니다.</li>
+        <li>소품을 클릭하면 <strong>준비됨 ↔ 대기</strong>로 바뀝니다.</li>
+        <li>배역 버튼 색상:
+          <ul>
+            <li>초록: 모든 소품 준비됨</li>
+            <li>회색: 모든 소품 대기</li>
+            <li>노랑: 준비됨과 대기가 섞여 있음 (확인 필요)</li>
+          </ul>
+        </li>
+        <li>리허설만 배역별 <strong>리셋</strong> 버튼이 있습니다.</li>
+        <li>배역별 소품을 수정하면 여기서도 즉시 반영됩니다.</li>
+      </ul>
+      <p style="color:#64748b; font-size:0.85rem; margin-top:8px;">예: 리허설 → 정배 클릭 → 선언문 클릭하면 준비됨으로 변화</p>
+    `;
+  }
+}
+
 async function init() {
   try {
     await Promise.all([loadStatuses(), loadEdits()]);
@@ -673,7 +750,6 @@ async function init() {
         const key = `${payload.new.id}|${payload.new.field}`;
         edits[key] = payload.new.content;
 
-        // 배역별 소품 변경 시 즉시 반영
         if (payload.new.field === 'propsJson') {
           try { roleProps[payload.new.id] = JSON.parse(payload.new.content); } catch(e) {}
         }
@@ -683,7 +759,6 @@ async function init() {
         if (payload.new.field === 'roleMemo') {
           roleMemos[payload.new.id] = payload.new.content;
         }
-        // 공연 체크 상태
         if (payload.new.id === 'check') {
           checkStatuses[payload.new.field] = payload.new.content;
         }
