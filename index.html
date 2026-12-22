@@ -241,6 +241,27 @@
     color: white;
     border-color: var(--accent);
   }
+  .show-selector button.check-ready {
+    background: #d1fae5;
+    border-color: #6ee7b7;
+    color: #065f46;
+  }
+  .show-selector button.check-todo {
+    background: #e2e8f0;
+    color: #475569;
+  }
+  .show-selector button.check-mixed {
+    background: #fef3c7;
+    border-color: #fcd34d;
+    color: #92400e;
+  }
+  .show-selector button.active.check-ready,
+  .show-selector button.active.check-todo,
+  .show-selector button.active.check-mixed {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+  }
   .role-buttons {
     display: flex;
     flex-wrap: wrap;
@@ -368,7 +389,7 @@
   </header>
 
   <div class="site-selector">
-    <a href="https://bodo-rehearsal-26.grandmixer513.chatgpt.site/?crew=hydZWWhqOcpm5ovjl8OZuw" target="_blank">연습 스케줄러</a>
+    <a href="https://bodo-rehearsal-26.grandmixer513.chatgpt.site/?crew=hydZWWhqOcpm5ovjl8OZuw" target="_blank">연습 스케쥬러</a>
     <a href="https://bdjc-on37.vercel.app" class="current">소품 관리 (현재)</a>
   </div>
 
