@@ -240,7 +240,6 @@ function openRoleModal(roleId) {
   `;
 
   props.forEach((p, idx) => {
-    const isInnJoint = (p.innRole || '').includes(',');
     const isOutJoint = (p.outRole || '').includes(',');
 
     modalHtml += `
@@ -252,10 +251,9 @@ function openRoleModal(roleId) {
           ${SCENE_OPTIONS.map(s => `<option ${p.scene===s?'selected':''}>${s}</option>`).join('')}
         </select>
         <div style="display:flex; gap:8px; margin-top:4px;">
-          <select data-idx="${idx}" data-field="innRole" style="flex:1;" data-joint="${isInnJoint ? (p.innRole || '') : ''}">
+          <select data-idx="${idx}" data-field="innRole" style="flex:1;">
             <option value="">반입 담당</option>
-            <option value="공동" ${isInnJoint?'selected':''}>공동</option>
-            ${ROLE_NAMES.map(rn => `<option ${!isInnJoint && p.innRole===rn?'selected':''}>${rn}</option>`).join('')}
+            ${ROLE_NAMES.map(rn => `<option ${p.innRole===rn?'selected':''}>${rn}</option>`).join('')}
           </select>
           <select data-idx="${idx}" data-field="outRole" style="flex:1;" data-joint="${isOutJoint ? (p.outRole || '') : ''}">
             <option value="">회수 담당</option>
@@ -306,7 +304,7 @@ function openRoleModal(roleId) {
   if (modal) {
     modal.addEventListener('mousedown', function(e) {
       const target = e.target;
-      if (target.tagName === 'SELECT' && (target.dataset.field === 'innRole' || target.dataset.field === 'outRole')) {
+      if (target.tagName === 'SELECT' && target.dataset.field === 'outRole') {
         if (target.value === '공동') {
           target.dataset.prev = target.value;
           target.value = '';
@@ -318,11 +316,10 @@ function openRoleModal(roleId) {
       const target = e.target;
       if (target.tagName !== 'SELECT') return;
       const field = target.dataset.field;
-      if ((field === 'innRole' || field === 'outRole') && target.value === '공동') {
+      if (field === 'outRole' && target.value === '공동') {
         const idx = target.dataset.idx;
         const current = target.getAttribute('data-joint') || '';
-        const type = field === 'innRole' ? 'inn' : 'out';
-        openJointPopup(type, idx, current, v => target.setAttribute('data-joint', v));
+        openJointPopup('out', idx, current, v => target.setAttribute('data-joint', v));
       }
     });
 
@@ -379,9 +376,8 @@ function addPropInModal(roleId) {
         ${SCENE_OPTIONS.map(s => `<option>${s}</option>`).join('')}
       </select>
       <div style="display:flex; gap:8px; margin-top:4px;">
-        <select data-idx="${idx}" data-field="innRole" style="flex:1;" data-joint="">
+        <select data-idx="${idx}" data-field="innRole" style="flex:1;">
           <option value="">반입 담당</option>
-          <option value="공동">공동</option>
           ${ROLE_NAMES.map(rn => `<option>${rn}</option>`).join('')}
         </select>
         <select data-idx="${idx}" data-field="outRole" style="flex:1;" data-joint="">
@@ -422,7 +418,6 @@ async function saveRoleFromModal(roleId) {
 
     const innSelect = div.querySelector('[data-field="innRole"]');
     let innRole = innSelect?.value || '';
-    if (innRole === '공동') innRole = innSelect.getAttribute('data-joint') || '';
 
     const outSelect = div.querySelector('[data-field="outRole"]');
     let outRole = outSelect?.value || '';
