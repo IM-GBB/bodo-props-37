@@ -107,6 +107,20 @@
     font-size: 0.85rem;
     color: #475569;
   }
+  /* 왼쪽 칸 고정 (sticky) */
+  th:first-child, td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    background: #f1f5f9;
+    box-shadow: 2px 0 4px rgba(0,0,0,0.06);
+  }
+  td:first-child {
+    background: #ffffff;
+  }
+  tr:hover td:first-child {
+    background: #f8fafc;
+  }
   td:first-child, th:first-child {
     text-align: center;
     min-width: 80px;
@@ -131,10 +145,10 @@
   .status.ready { background: #d1fae5; color: #065f46; }
   .status.in { background: #dbeafe; color: #1e40af; }
   .status.out { background: #ffedd5; color: #9a3412; }
-  .status.todo { background: #f1f5f9; color: #475569; }
+  .status.todo { background: #cbd5e1; color: #334155; }
   .status.editing { background: #fef3c7; color: #92400e; }
   .status.check-ready { background: #d1fae5; color: #065f46; }
-  .status.check-todo { background: #f1f5f9; color: #475569; }
+  .status.check-todo { background: #cbd5e1; color: #334155; }
   .status.check-mixed { background: #fef3c7; color: #92400e; }
   .scene-num {
     cursor: pointer;
@@ -220,7 +234,7 @@
     text-align: center;
   }
   .role-btn.check-ready { background: #d1fae5; border-color: #6ee7b7; }
-  .role-btn.check-todo { background: #f1f5f9; }
+  .role-btn.check-todo { background: #e2e8f0; }
   .role-btn.check-mixed { background: #fef3c7; border-color: #fcd34d; }
   .timeline {
     position: relative;
@@ -252,7 +266,7 @@
     border: 1px solid transparent;
   }
   .prop-chip.ready { background: #d1fae5; color: #065f46; }
-  .prop-chip.todo { background: #f1f5f9; color: #475569; }
+  .prop-chip.todo { background: #cbd5e1; color: #334155; }
   /* 이용 안내 */
   .guide-tabs {
     display: flex;
